@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planning de service public - Bibliothèque</title>
+<style>
+  :root{--bg:#f4f5f9;--card:#fff;--accent:#2f6fed;--ok:#2e9e5b;--bad:#d64545;--line:#d9dde7;}
+  *{box-sizing:border-box}
+  body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:0;background:var(--bg);color:#222;font-size:14px}
+  header{background:var(--accent);color:#fff;padding:10px 20px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+  header h1{font-size:1.15rem;margin:0}
+  nav button{background:transparent;color:#fff;border:0;padding:8px 14px;cursor:pointer;border-radius:6px;font-size:.95rem}
+  nav button.active,nav button:hover{background:rgba(255,255,255,.22)}
+  main{padding:16px;max-width:1400px;margin:auto}
+  .card{background:var(--card);border-radius:10px;padding:16px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  h2{margin:0 0 10px;font-size:1.1rem} h3{margin:14px 0 6px;font-size:1rem}
+  label{display:block;font-size:.8rem;margin:6px 0 2px;color:#555}
+  input,select{padding:5px 7px;border:1px solid var(--line);border-radius:6px;font-size:.9rem}
+  .btn{background:var(--accent);color:#fff;border:0;padding:7px 12px;border-radius:6px;cursor:pointer;font-size:.88rem}
+  .btn.sec{background:#e6e9f1;color:#333}.btn.danger{background:var(--bad)}
+  .btn.small{padding:3px 8px;font-size:.78rem}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+  table{border-collapse:collapse;width:100%}
+  th,td{border:1px solid var(--line);padding:4px 6px;text-align:center;vertical-align:middle}
+  th{background:#eef1f8;font-size:.82rem}
+  td.left,th.left{text-align:left}
+  .hidden{display:none}
+  .chip{display:inline-block;padding:2px 8px;border-radius:10px;color:#fff;margin:1px;font-size:.78rem;white-space:nowrap}
+  .chip.locked{outline:2px solid #000}
+  .hint{color:#777;font-size:.82rem}
+  .grid td.cell{cursor:pointer;min-width:120px;height:46px}
+  .grid td.cell:hover{background:#f0f5ff}
+  .grid td.under{background:#fde8e8}
+  .grid td.off{background:#eee;cursor:default}
+  .grid .slotname{background:#eef1f8;font-weight:600;text-align:left;min-width:150px}
+  .alertline{color:var(--bad);margin:2px 0}
+  .okline{color:var(--ok)}
+  dialog{border:0;border-radius:10px;padding:18px;box-shadow:0 4px 24px rgba(0,0,0,.35);min-width:320px;max-width:95vw}
+  .tag{display:inline-block;background:#e6e9f1;border-radius:8px;padding:1px 7px;margin:1px;font-size:.75rem}
+  #saveStatus{margin-left:auto;font-size:.8rem;opacity:.9}
+  @media print{
+    header,.noprint,#tab-team,#tab-slots,#tab-hours,#tab-abs,#tab-data{display:none!important}
+    body{background:#fff}.card{box-shadow:none}#tab-plan{display:block!important}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>📚 Planning de service public</h1>
+  <nav id="nav">
+    <button data-tab="plan" class="active">Planning</button>
+    <button data-tab="team">Équipe</button>
+    <button data-tab="slots">Plages de service public</button>
+    <button data-tab="hours">Horaires d'ouverture</button>
+    <button data-tab="abs">Absences</button>
+    <button data-tab="data">Données</button>
+  </nav>
+  <span id="saveStatus"></span>
+</header>
+<main>
+
+<section id="tab-plan">
+  <div class="card noprint">
+    <div class="row">
+      <div><label>Semaine du lundi</label><input type="date" id="weekStart"></div>
+      <button class="btn sec" id="btnPrev">◀</button>
+      <button class="btn sec" id="btnNext">▶</button>
+      <button class="btn" id="btnGen">⚙️ Générer la semaine</button>
+      <button class="btn sec" id="btnClearAuto">Effacer l'auto (garde le manuel)</button>
+      <button class="btn sec" id="btnClearAll">Tout effacer</button>
+      <button class="btn sec" id="btnPrint">🖨️ Imprimer</button>
+      <button class="btn sec" id="btnCsv">⬇️ CSV</button>
+    </div>
+    <p class="hint">Clic sur une cellule = choisir les personnes (verrouillé 🔒, conservé à la régénération). Cellules rouges = incomplètes.</p>
+  </div>
+  <div class="card"><div id="alerts"></div><div id="planGrid" style="overflow-x:auto"></div></div>
+  <div class="card"><h2>Récapitulatif hebdomadaire</h2><div id="recap"></div></div>
+</section>
+
+<section id="tab-team" class="hidden">
+  <div class="card">
+    <h2 id="teamFormTitle">Ajouter une personne</h2>
+    <div class="row">
+      <div><label>Nom</label><input id="pName"></div>
+      <div><label>Couleur</label><input type="color" id="pColor" value="#2f6fed"></div>
+      <div><label>Max h service public / sem. (0 = illimité)</label><input type="number" id="pMax" value="0" min="0" step="0.5" style="width:90px"></div>
+    </div>
+    <h3>Emplacements où la personne peut assurer le service</h3>
+    <div id="pPlaces"></div>
+    <h3>Horaires de travail par jour</h3>
+    <table id="schedTable"></table>
+    <p>
+      <button class="btn" id="btnSavePerson">💾 Enregistrer la personne</button>
+      <button class="btn sec" id="btnNewPerson">Nouvelle personne</button>
+    </p>
+  </div>
+  <div class="card"><h2>Équipe</h2><table id="teamTable"></table></div>
+</section>
+
+<section id="tab-slots" class="hidden">
+  <div class="card">
+    <h2>Emplacements de service public</h2>
+    <p class="hint">Ex. : Bureau de prêt, Renseignement, Salle jeunesse…</p>
+    <div class="row">
+      <div><label>Nouvel emplacement</label><input id="plName" placeholder="Bureau de prêt"></div>
+      <button class="btn" id="btnAddPlace">Ajouter</button>
+    </div>
+    <p id="placesList"></p>
+  </div>
+  <div class="card">
+    <h2 id="slotFormTitle">Ajouter une plage de service public</h2>
+    <div class="row">
+      <div><label>Nom (optionnel)</label><input id="sName" placeholder="Matin, Après-midi…"></div>
+      <div><label>Emplacement</label><select id="sPlace"></select></div>
+      <div><label>Début</label><input type="time" id="sStart" value="10:00"></div>
+      <div><label>Durée (min)</label><input type="number" id="sDur" value="120" min="15" step="15" style="width:90px"></div>
+      <div><label>Nombre de personnes</label><input type="number" id="sCount" value="1" min="1" style="width:80px"></div>
+    </div>
+    <label>Jours concernés</label>
+    <div id="sDays"></div>
+    <p>
+      <button class="btn" id="btnSaveSlot">💾 Enregistrer la plage</button>
+      <button class="btn sec" id="btnNewSlot">Nouvelle plage</button>
+    </p>
+  </div>
+  <div class="card"><h2>Plages définies</h2><table id="slotsTable"></table></div>
+</section>
+
+<section id="tab-hours" class="hidden">
+  <div class="card">
+    <h2>Horaires d'ouverture de la bibliothèque</h2>
+    <table id="hoursTable"></table>
+    <p class="hint">Par défaut : mardi → samedi. Cochez « Ouvert » pour le dimanche si besoin.</p>
+    <p><button class="btn" id="btnSaveHours">💾 Enregistrer</button></p>
+  </div>
+</section>
+
+<section id="tab-abs" class="hidden">
+  <div class="card">
+    <h2>Ajouter une absence / un congé</h2>
+    <div class="row">
+      <div><label>Personne</label><select id="aPerson"></select></div>
+      <div><label>Du</label><input type="date" id="aFrom"></div>
+      <div><label>Au</label><input type="date" id="aTo"></div>
+      <div><label>De (optionnel)</label><input type="time" id="aStart"></div>
+      <div><label>À (optionnel)</label><input type="time" id="aEnd"></div>
+      <div><label>Motif</label><input id="aReason" placeholder="Congé, formation…"></div>
+      <button class="btn" id="btnAddAbs">Ajouter</button>
+    </div>
+    <p class="hint">Sans heures = journée(s) entière(s).</p>
+  </div>
+  <div class="card"><h2>Absences enregistrées</h2><table id="absTable"></table></div>
+</section>
+
+<section id="tab-data" class="hidden">
+  <div class="card">
+    <h2>Sauvegarde de la configuration</h2>
+    <p class="hint">Les données sont enregistrées automatiquement dans ce navigateur. Exportez régulièrement un fichier JSON à conserver (ex. dans kDrive) : c'est la vraie sauvegarde.</p>
+    <p>
+      <button class="btn" id="btnExport">⬇️ Exporter (JSON)</button>
+      <label style="display:inline-block">Importer : <input type="file" id="fileImport" accept=".json,application/json"></label>
+    </p>
+    <p><button class="btn danger" id="btnReset">Réinitialiser toutes les données</button></p>
+  </div>
+</section>
+
+</main>
+
+<dialog id="dlg">
+  <h3 id="dlgTitle"></h3>
+  <div id="dlgBody"></div>
+  <p><button class="btn sec" id="dlgClose">Fermer</button></p>
+</dialog>
+
+<script>
+"use strict";
+(function(){
+
+var DAYS = ["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
+var STORE = "planningBiblio.v2";
+var COLORS = ["#2f6fed","#2e9e5b","#e8743b","#9b51e0","#d64545","#1aa0a0","#c2891a","#5d6d7e","#b03a8a","#4a7c2f"];
+
+function uid(){ return Math.random().toString(36).slice(2,9); }
+function defaultDB(){
+  var p1=uid(), p2=uid(), hours={};
+  for(var i=0;i<7;i++){
+    hours[i]={open:(i>=1&&i<=5), from:"10:00", to:"18:00", lunchClose:false, lunchFrom:"12:00", lunchTo:"14:00"};
+  }
+  hours[1].from="14:00";
+  hours[5].to="17:00";
+  return { places:[{id:p1,name:"Bureau de prêt"},{id:p2,name:"Renseignement"}], slots:[], people:[], absences:[], hours:hours, plan:{} };
+}
+function load(){
+  try{
+    var raw=localStorage.getItem(STORE);
+    if(!raw) return defaultDB();
+    var d=JSON.parse(raw);
+    if(!d||!d.hours||!d.places) return defaultDB();
+    d.slots=d.slots||[]; d.people=d.people||[]; d.absences=d.absences||[]; d.plan=d.plan||{};
+    return d;
+  }catch(e){ return defaultDB(); }
+}
+var db=load();
+function save(){
+  try{
+    localStorage.setItem(STORE, JSON.stringify(db));
+    var t=new Date();
+    $("saveStatus").textContent="💾 Enregistré à "+("0"+t.getHours()).slice(-2)+":"+("0"+t.getMinutes()).slice(-2)+":"+("0"+t.getSeconds()).slice(-2);
+  }catch(e){
+    $("saveStatus").textContent="⚠️ Sauvegarde navigateur impossible : exportez en JSON";
+  }
+}
+
+function  $ (id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&","<":"<",">":">",'"':""","'":"'"}[c];}); }
+function toMin(t){ if(!t) return null; var a=t.split(":"); return (+a[0])*60+(+a[1]); }
+function toHM(m){ return ("0"+Math.floor(m/60)).slice(-2)+":"+("0"+(m%60)).slice(-2); }
+function iso(d){ return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2); }
+function parseISO(s){ var a=s.split("-"); return new Date(+a[0],+a[1]-1,+a[2]); }
+function addDays(d,n){ var x=new Date(d.getTime()); x.setDate(x.getDate()+n); return x; }
+function mondayOf(d){ var x=new Date(d.getTime()); x.setHours(0,0,0,0); x.setDate(x.getDate()-((x.getDay()+6)%7)); return x; }
+function getPerson(id){ for(var i=0;i<db.people.length;i++) if(db.people[i].id===id) return db.people[i]; return null; }
+function getPlace(id){ for(var i=0;i<db.places.length;i++) if(db.places[i].id===id) return db.places[i]; return null; }
+function getSlot(id){ for(var i=0;i<db.slots.length;i++) if(db.slots[i].id===id) return db.slots[i]; return null; }
+function currentMonday(){ var v= $ ("weekStart").value; return mondayOf(v?parseISO(v):new Date()); }
+function download(name, content, type){
+  var a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([content],{type:type})); a.download=name;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+
+/* ---------- disponibilité ---------- */
+function isAbsent(p, dateISO, s, e){
+  return db.absences.some(function(a){
+    if(a.personId!==p.id) return false;
+    if(dateISO<a.from||dateISO>a.to) return false;
+    if(!a.start||!a.end) return true;
+    return s<toMin(a.end) && e>toMin(a.start);
+  });
+}
+function isAvailable(p, dayIdx, dateISO, s, e){
+  var d=p.sched&&p.sched[dayIdx];
+  if(!d||!d.work) return false;
+  var a=toMin(d.arrive), l=toMin(d.leave);
+  if(a==null||l==null) return false;
+  if(s<a||e>l) return false;
+  if(d.lunchStart&&d.lunchEnd){
+    var ls=toMin(d.lunchStart), le=toMin(d.lunchEnd);
+    if(s<le&&e>ls) return false;
+  }
+  return !isAbsent(p,dateISO,s,e);
+}
+function canWorkAt(p, placeId){
+  if(!p.places||p.places.length===0) return true;
+  return p.places.indexOf(placeId)>=0;
+}
+function slotsForDay(dayIdx){
+  var h=db.hours[dayIdx];
+  if(!h||!h.open) return [];
+  var o=toMin(h.from), c=toMin(h.to), out=[];
+  db.slots.forEach(function(s){
+    if(s.days.indexOf(dayIdx)<0) return;
+    var st=toMin(s.start), en=st+s.duration;
+    if(st<o||en>c) return;
+    if(h.lunchClose){
+      var ls=toMin(h.lunchFrom), le=toMin(h.lunchTo);
+      if(st<le&&en>ls) return;
+    }
+    out.push(s);
+  });
+  out.sort(function(a,b){return toMin(a.start)-toMin(b.start);});
+  return out;
+}
+
+/* ---------- génération ---------- */
+function generateWeek(monday){
+  var hoursOf={}; db.people.forEach(function(p){hoursOf[p.id]=0;});
+  var d;
+  for(d=0;d<7;d++){
+    var dp0=db.plan[iso(addDays(monday,d))]; if(!dp0) continue;
+    Object.keys(dp0).forEach(function(sid){
+      var sl=getSlot(sid); if(!sl) return;
+      dp0[sid].forEach(function(a){ if(a.locked) hoursOf[a.id]=(hoursOf[a.id]||0)+sl.duration/60; });
+    });
+  }
+  for(d=0;d<7;d++){
+    (function(d){
+      var key=iso(addDays(monday,d));
+      var daySlots=slotsForDay(d);
+      var dayPlan=db.plan[key]=db.plan[key]||{};
+      Object.keys(dayPlan).forEach(function(sid){ dayPlan[sid]=dayPlan[sid].filter(function(a){return a.locked;}); });
+      daySlots.forEach(function(s){
+        var list=dayPlan[s.id]=dayPlan[s.id]||[];
+        var st=toMin(s.start), en=st+s.duration;
+        while(list.length<s.count){
+          var cands=db.people.filter(function(p){
+            if(list.some(function(a){return a.id===p.id;})) return false;
+            if(!canWorkAt(p,s.placeId)) return false;
+            if(!isAvailable(p,d,key,st,en)) return false;
+            if(p.maxHours>0 && hoursOf[p.id]+s.duration/60>p.maxHours) return false;
+            var busy=daySlots.some(function(o){
+              if(o.id===s.id) return false;
+              var ol=dayPlan[o.id]||[];
+              if(!ol.some(function(a){return a.id===p.id;})) return false;
+              var os=toMin(o.start), oe=os+o.duration;
+              return st<oe&&en>os;
+            });
+            return !busy;
+          });
+          if(!cands.length) break;
+          cands.sort(function(a,b){return hoursOf[a.id]-hoursOf[b.id];});
+          list.push({id:cands[0].id, locked:false});
+          hoursOf[cands[0].id]+=s.duration/60;
+        }
+      });
+    })(d);
+  }
+  save();
+}
+function clearAuto(monday){
+  for(var d=0;d<7;d++){
+    var dp=db.plan[iso(addDays(monday,d))]; if(!dp) continue;
+    Object.keys(dp).forEach(function(sid){ dp[sid]=dp[sid].filter(function(a){return a.locked;}); });
+  }
+  save();
+}
+function clearAll(monday){ for(var d=0;d<7;d++) delete db.plan[iso(addDays(monday,d))]; save(); }
+
+/* ---------- rendu planning ---------- */
+function renderPlan(){
+  var monday=currentMonday();
+  var openDays=[], i;
+  for(i=0;i<7;i++) if(db.hours[i]&&db.hours[i].open) openDays.push(i);
+  var rows={};
+  openDays.forEach(function(d){
+    slotsForDay(d).forEach(function(s){
+      var k=s.placeId+"|"+s.start+"|"+s.duration;
+      if(!rows[k]) rows[k]={placeId:s.placeId,start:s.start,duration:s.duration,name:s.name};
+    });
+  });
+  var rowList=Object.keys(rows).map(function(k){return rows[k];});
+  rowList.sort(function(a,b){ return toMin(a.start)-toMin(b.start) || (a.placeId<b.placeId?-1:1); });
+
+  if(!openDays.length||!rowList.length){
+    $("planGrid").innerHTML="<p class='hint'>Aucune plage à afficher. Vérifiez « Horaires d'ouverture » et créez des plages dans « Plages de service public ».</p>";
+    $("alerts").innerHTML=""; $("recap").innerHTML=""; return;
+  }
+  var alerts=[];
+  var html="<table class='grid'><tr><th class='left'>Plage</th>";
+  openDays.forEach(function(d){ var dt=addDays(monday,d); html+="<th>"+DAYS[d]+" "+dt.getDate()+"/"+(dt.getMonth()+1)+"</th>"; });
+  html+="</tr>";
+  rowList.forEach(function(r){
+    var pl=getPlace(r.placeId);
+    html+="<tr><td class='slotname'>"+esc(r.start)+"–"+toHM(toMin(r.start)+r.duration)+"<br><small>"+esc(pl?pl.name:"?")+(r.name?" · "+esc(r.name):"")+"</small></td>";
+    openDays.forEach(function(d){
+      var key=iso(addDays(monday,d));
+      var s=slotsForDay(d).filter(function(x){return x.placeId===r.placeId&&x.start===r.start&&x.duration===r.duration;})[0];
+      if(!s){ html+="<td class='off'></td>"; return; }
+      var list=(db.plan[key]||{})[s.id]||[];
+      var under=list.length<s.count;
+      if(under) alerts.push(DAYS[d]+" "+r.start+" ("+(pl?pl.name:"?")+") : "+list.length+"/"+s.count);
+      var chips=list.map(function(a){
+        var p=getPerson(a.id); if(!p) return "";
+        return "<span class='chip"+(a.locked?" locked":"")+"' style='background:"+esc(p.color)+"'>"+(a.locked?"🔒 ":"")+esc(p.name)+"</span>";
+      }).join("");
+      html+="<td class='cell"+(under?" under":"")+"' data-key='"+key+"' data-sid='"+s.id+"' data-d='"+d+"'>"+(chips||"<em style='color:#aaa'>—</em>")+(under&&list.length?"<br><small style='color:#c33'>"+list.length+"/"+s.count+"</small>":"")+"</td>";
+    });
+    html+="</tr>";
+  });
+  html+="</table>";
+  $("planGrid").innerHTML=html;
+   $ ("alerts").innerHTML=alerts.length
+    ? alerts.map(function(a){return "<div class='alertline'>⚠️ "+esc(a)+"</div>";}).join("")
+    : "<div class='okline'>✅ Toutes les plages sont pourvues.</div>";
+  Array.prototype.forEach.call( $ ("planGrid").querySelectorAll("td.cell"),function(td){
+    td.addEventListener("click",function(){ openAssign(td.getAttribute("data-key"),td.getAttribute("data-sid"),+td.getAttribute("data-d")); });
+  });
+  renderRecap(monday);
+}
+function renderRecap(monday){
+  var tot={}; db.people.forEach(function(p){tot[p.id]=0;});
+  for(var d=0;d<7;d++){
+    var dp=db.plan[iso(addDays(monday,d))]||{};
+    Object.keys(dp).forEach(function(sid){
+      var s=getSlot(sid); if(!s) return;
+      dp[sid].forEach(function(a){ tot[a.id]=(tot[a.id]||0)+s.duration/60; });
+    });
+  }
+  var h="<table><tr><th class='left'>Personne</th><th>Heures de service public</th><th>Max</th></tr>";
+  db.people.forEach(function(p){
+    h+="<tr><td class='left'><span class='chip' style='background:"+esc(p.color)+"'>"+esc(p.name)+"</span></td><td>"+(Math.round((tot[p.id]||0)*100)/100)+" h</td><td>"+(p.maxHours||"—")+"</td></tr>";
+  });
+  $("recap").innerHTML=h+"</table>";
+}
+function openAssign(key,sid,dayIdx){
+  var s=getSlot(sid); if(!s) return;
+  var dp=db.plan[key]=db.plan[key]||{};
+  var list=dp[sid]=dp[sid]||[];
+  var st=toMin(s.start), en=st+s.duration, pl=getPlace(s.placeId);
+  $("dlgTitle").textContent=DAYS[dayIdx]+" "+key+" — "+s.start+"–"+toHM(en)+" ("+(pl?pl.name:"?")+")";
+  var html="";
+  db.people.forEach(function(p){
+    var on=list.some(function(a){return a.id===p.id;});
+    var ok=isAvailable(p,dayIdx,key,st,en);
+    html+="<label style='display:flex;gap:8px;align-items:center;font-size:.95rem;color:#222'>"+
+      "<input type='checkbox' data-p='"+p.id+"' "+(on?"checked":"")+"> "+
+      "<span class='chip' style='background:"+esc(p.color)+"'>"+esc(p.name)+"</span>"+
+      (ok?"":"<small style='color:#c33'>(indisponible selon horaires/absences)</small>")+"</label>";
+  });
+  if(!db.people.length) html="<p class='hint'>Aucune personne dans l'équipe.</p>";
+  html+="<p class='hint'>Requis : "+s.count+" personne(s). Les choix manuels sont verrouillés 🔒.</p>";
+   $ ("dlgBody").innerHTML=html;
+  Array.prototype.forEach.call( $ ("dlgBody").querySelectorAll("input[type=checkbox]"),function(cb){
+    cb.addEventListener("change",function(){
+      var pid=cb.getAttribute("data-p");
+      if(cb.checked){ dp[sid].push({id:pid,locked:true}); }
+      else { dp[sid]=dp[sid].filter(function(a){return a.id!==pid;}); }
+      save(); renderPlan();
+    });
+  });
+  $("dlg").showModal();
+}
+
+/* ---------- équipe ---------- */
+var editingPerson=null;
+function defaultSched(){
+  var s={};
+  for(var i=0;i<7;i++) s[i]={work:(i>=1&&i<=5),arrive:"09:30",leave:"18:00",lunchStart:"12:30",lunchEnd:"13:30"};
+  return s;
+}
+function buildPlacesBoxes(selected){
+  $("pPlaces").innerHTML=db.places.map(function(pl){
+    var on=!selected||selected.length===0||selected.indexOf(pl.id)>=0;
+    return "<label style='display:inline-block;margin-right:14px;font-size:.9rem;color:#222'><input type='checkbox' data-pl='"+pl.id+"' "+(on?"checked":"")+"> "+esc(pl.name)+"</label>";
+  }).join("")||"<span class='hint'>Créez d'abord des emplacements dans « Plages de service public ».</span>";
+}
+function buildSched(sched){
+  var h="<tr><th class='left'>Jour</th><th>Travaille</th><th>Arrivée</th><th>Départ</th><th>Déjeuner début</th><th>Déjeuner fin</th></tr>";
+  for(var i=0;i<7;i++){
+    var d=sched[i]||{work:false,arrive:"09:30",leave:"18:00",lunchStart:"12:30",lunchEnd:"13:30"};
+    h+="<tr><td class='left'>"+DAYS[i]+"</td>"+
+    "<td><input type='checkbox' id='w"+i+"' "+(d.work?"checked":"")+"></td>"+
+    "<td><input type='time' id='a"+i+"' value='"+(d.arrive||"")+"'></td>"+
+    "<td><input type='time' id='l"+i+"' value='"+(d.leave||"")+"'></td>"+
+    "<td><input type='time' id='ls"+i+"' value='"+(d.lunchStart||"")+"'></td>"+
+    "<td><input type='time' id='le"+i+"' value='"+(d.lunchEnd||"")+"'></td></tr>";
+  }
+   $ ("schedTable").innerHTML=h;
+}
+function readSched(){
+  var s={};
+  for(var i=0;i<7;i++) s[i]={work: $ ("w"+i).checked,arrive: $ ("a"+i).value,leave: $ ("l"+i).value,lunchStart: $ ("ls"+i).value,lunchEnd: $ ("le"+i).value};
+  return s;
+}
+function newPerson(){
+  editingPerson=null;
+  $("teamFormTitle").textContent="Ajouter une personne";
+  $("pName").value=""; $("pColor").value=COLORS[db.people.length%COLORS.length]; $("pMax").value=0;
+  buildPlacesBoxes(null); buildSched(defaultSched());
+}
+function renderTeam(){
+  var h="<tr><th class='left'>Nom</th><th class='left'>Emplacements</th><th class='left'>Horaires</th><th></th></tr>";
+  db.people.forEach(function(p){
+    var sum=[]; for(var i=0;i<7;i++){ var d=p.sched&&p.sched[i]; if(d&&d.work) sum.push(DAYS[i].slice(0,3)+" "+d.arrive+"-"+d.leave); }
+    var ids=(p.places&&p.places.length)?p.places:db.places.map(function(x){return x.id;});
+    var pls=ids.map(function(id){var pl=getPlace(id);return pl?"<span class='tag'>"+esc(pl.name)+"</span>":"";}).join("");
+    h+="<tr><td class='left'><span class='chip' style='background:"+esc(p.color)+"'>"+esc(p.name)+"</span></td><td class='left'>"+pls+"</td><td class='left' style='font-size:.78rem'>"+esc(sum.join(" · "))+"</td>"+
+    "<td><button class='btn sec small' data-edit='"+p.id+"'>Modifier</button> <button class='btn danger small' data-del='"+p.id+"'>Suppr.</button></td></tr>";
+  });
+  if(!db.people.length) h+="<tr><td colspan='4' class='hint'>Aucune personne. Ajoutez-en ci-dessus.</td></tr>";
+   $ ("teamTable").innerHTML=h;
+  Array.prototype.forEach.call( $ ("teamTable").querySelectorAll("[data-edit]"),function(b){
+    b.addEventListener("click",function(){
+      var p=getPerson(b.getAttribute("data-edit")); if(!p) return;
+      editingPerson=p.id; $("teamFormTitle").textContent="Modifier : "+p.name;
+      $("pName").value=p.name; $("pColor").value=p.color;  $ ("pMax").value=p.maxHours||0;
+      buildPlacesBoxes(p.places); buildSched(p.sched||defaultSched());
+      window.scrollTo(0,0);
+    });
+  });
+  Array.prototype.forEach.call( $ ("teamTable").querySelectorAll("[data-del]"),function(b){
+    b.addEventListener("click",function(){
+      if(!confirm("Supprimer cette personne ?")) return;
+      var id=b.getAttribute("data-del");
+      db.people=db.people.filter(function(p){return p.id!==id;});
+      db.absences=db.absences.filter(function(a){return a.personId!==id;});
+      Object.keys(db.plan).forEach(function(k){ Object.keys(db.plan[k]).forEach(function(sid){ db.plan[k][sid]=db.plan[k][sid].filter(function(a){return a.id!==id;}); }); });
+      save(); renderAll();
+    });
+  });
+}
+function savePerson(){
+  var name= $ ("pName").value.trim(); if(!name){ alert("Le nom est obligatoire."); return; }
+  var places=[]; Array.prototype.forEach.call( $ ("pPlaces").querySelectorAll("input[type=checkbox]"),function(c){ if(c.checked) places.push(c.getAttribute("data-pl")); });
+  var obj={id:editingPerson||uid(),name:name,color: $ ("pColor").value,maxHours:+ $ ("pMax").value||0,places:places,sched:readSched()};
+  var idx=-1; db.people.forEach(function(p,i){ if(p.id===obj.id) idx=i; });
+  if(idx>=0) db.people[idx]=obj; else db.people.push(obj);
+  save(); newPerson(); renderAll();
+}
+
+/* ---------- emplacements & plages ---------- */
+var editingSlot=null;
+function renderPlaces(){
+   $ ("placesList").innerHTML=db.places.map(function(p){
+    return "<span class='tag' style='font-size:.9rem;padding:3px 10px'>"+esc(p.name)+" <a href='#' data-delpl='"+p.id+"' style='color:#c33;text-decoration:none'>×</a></span>";
+  }).join(" ")||"<span class='hint'>Aucun emplacement.</span>";
+  Array.prototype.forEach.call( $ ("placesList").querySelectorAll("[data-delpl]"),function(a){
+    a.addEventListener("click",function(e){
+      e.preventDefault();
+      var id=a.getAttribute("data-delpl");
+      if(db.slots.some(function(s){return s.placeId===id;})){ alert("Cet emplacement est utilisé par des plages. Supprimez d'abord ces plages."); return; }
+      db.places=db.places.filter(function(p){return p.id!==id;});
+      save(); renderAll();
+    });
+  });
+  var cur=$("sPlace").value;
+  $("sPlace").innerHTML=db.places.map(function(p){return "<option value='"+p.id+"'>"+esc(p.name)+"</option>";}).join("");
+  if(cur)  $ ("sPlace").value=cur;
+}
+function addPlace(){
+  var n= $ ("plName").value.trim(); if(!n) return;
+  db.places.push({id:uid(),name:n}); $("plName").value="";
+  save(); renderAll();
+}
+function buildSlotDays(sel){
+  var h="";
+  for(var i=0;i<7;i++){
+    h+="<label style='display:inline-block;margin-right:12px;font-size:.9rem;color:#222'><input type='checkbox' data-sd='"+i+"' "+(sel.indexOf(i)>=0?"checked":"")+"> "+DAYS[i]+"</label>";
+  }
+  $("sDays").innerHTML=h;
+}
+function newSlot(){
+  editingSlot=null; $("slotFormTitle").textContent="Ajouter une plage de service public";
+  $("sName").value=""; $("sStart").value="10:00"; $("sDur").value=120; $("sCount").value=1;
+  buildSlotDays([1,2,3,4,5]);
+}
+function renderSlots(){
+  var sorted=db.slots.slice().sort(function(a,b){return toMin(a.start)-toMin(b.start);});
+  var h="<tr><th class='left'>Nom</th><th class='left'>Emplacement</th><th>Horaire</th><th>Durée</th><th>Pers.</th><th class='left'>Jours</th><th></th></tr>";
+  sorted.forEach(function(s){
+    var pl=getPlace(s.placeId);
+    h+="<tr><td class='left'>"+esc(s.name||"")+"</td><td class='left'>"+esc(pl?pl.name:"?")+"</td><td>"+s.start+"–"+toHM(toMin(s.start)+s.duration)+"</td><td>"+s.duration+" min</td><td>"+s.count+"</td>"+
+    "<td class='left'>"+s.days.map(function(d){return "<span class='tag'>"+DAYS[d].slice(0,3)+"</span>";}).join("")+"</td>"+
+    "<td><button class='btn sec small' data-es='"+s.id+"'>Modifier</button> <button class='btn danger small' data-ds='"+s.id+"'>Suppr.</button></td></tr>";
+  });
+  if(!sorted.length) h+="<tr><td colspan='7' class='hint'>Aucune plage définie.</td></tr>";
+   $ ("slotsTable").innerHTML=h;
+  Array.prototype.forEach.call( $ ("slotsTable").querySelectorAll("[data-es]"),function(b){
+    b.addEventListener("click",function(){
+      var s=getSlot(b.getAttribute("data-es")); if(!s) return;
+      editingSlot=s.id; $("slotFormTitle").textContent="Modifier la plage";
+      $("sName").value=s.name||""; $("sPlace").value=s.placeId; $("sStart").value=s.start; $("sDur").value=s.duration;  $ ("sCount").value=s.count;
+      buildSlotDays(s.days); window.scrollTo(0,0);
+    });
+  });
+  Array.prototype.forEach.call( $ ("slotsTable").querySelectorAll("[data-ds]"),function(b){
+    b.addEventListener("click",function(){
+      if(!confirm("Supprimer cette plage ?")) return;
+      var id=b.getAttribute("data-ds");
+      db.slots=db.slots.filter(function(s){return s.id!==id;});
+      Object.keys(db.plan).forEach(function(k){ delete db.plan[k][id]; });
+      save(); renderAll();
+    });
+  });
+}
+function saveSlot(){
+  var days=[]; Array.prototype.forEach.call( $ ("sDays").querySelectorAll("input"),function(c){ if(c.checked) days.push(+c.getAttribute("data-sd")); });
+  if(!db.places.length){ alert("Créez d'abord un emplacement."); return; }
+  if(!days.length){ alert("Choisissez au moins un jour."); return; }
+  var dur=+ $ ("sDur").value, cnt=+ $ ("sCount").value;
+  if(! $ ("sStart").value||!(dur>0)||!(cnt>0)){ alert("Début, durée et nombre de personnes sont obligatoires."); return; }
+  var obj={id:editingSlot||uid(),name: $ ("sName").value.trim(),placeId: $ ("sPlace").value,start:$("sStart").value,duration:dur,count:cnt,days:days};
+  var idx=-1; db.slots.forEach(function(s,i){ if(s.id===obj.id) idx=i; });
+  if(idx>=0) db.slots[idx]=obj; else db.slots.push(obj);
+  save(); newSlot(); renderAll();
+}
+
+/* ---------- horaires d'ouverture ---------- */
+function renderHours(){
+  var h="<tr><th class='left'>Jour</th><th>Ouvert</th><th>Ouverture</th><th>Fermeture</th><th>Fermé le midi</th><th>De</th><th>À</th></tr>";
+  for(var i=0;i<7;i++){
+    var x=db.hours[i];
+    h+="<tr><td class='left'>"+DAYS[i]+(i===6?" <small>(option)</small>":"")+"</td>"+
+    "<td><input type='checkbox' id='ho"+i+"' "+(x.open?"checked":"")+"></td>"+
+    "<td><input type='time' id='hf"+i+"' value='"+x.from+"'></td>"+
+    "<td><input type='time' id='ht"+i+"' value='"+x.to+"'></td>"+
+    "<td><input type='checkbox' id='hl"+i+"' "+(x.lunchClose?"checked":"")+"></td>"+
+    "<td><input type='time' id='hlf"+i+"' value='"+x.lunchFrom+"'></td>"+
+    "<td><input type='time' id='hlt"+i+"' value='"+x.lunchTo+"'></td></tr>";
+  }
+   $ ("hoursTable").innerHTML=h;
+}
+function saveHours(){
+  for(var i=0;i<7;i++){
+    db.hours[i]={open: $ ("ho"+i).checked,from: $ ("hf"+i).value,to: $ ("ht"+i).value,lunchClose: $ ("hl"+i).checked,lunchFrom: $ ("hlf"+i).value,lunchTo:$("hlt"+i).value};
+  }
+  save(); renderAll(); alert("Horaires enregistrés.");
+}
+
+/* ---------- absences ---------- */
+function renderAbs(){
+  $("aPerson").innerHTML=db.people.map(function(p){return "<option value='"+p.id+"'>"+esc(p.name)+"</option>";}).join("");
+  var list=db.absences.slice().sort(function(a,b){return a.from<b.from?-1:1;});
+  var h="<tr><th class='left'>Personne</th><th>Du</th><th>Au</th><th>Heures</th><th class='left'>Motif</th><th></th></tr>";
+  list.forEach(function(a){
+    var p=getPerson(a.personId);
+    h+="<tr><td class='left'>"+esc(p?p.name:"?")+"</td><td>"+a.from+"</td><td>"+a.to+"</td><td>"+(a.start&&a.end?a.start+"–"+a.end:"journée")+"</td><td class='left'>"+esc(a.reason||"")+"</td><td><button class='btn danger small' data-da='"+a.id+"'>×</button></td></tr>";
+  });
+  if(!list.length) h+="<tr><td colspan='6' class='hint'>Aucune absence.</td></tr>";
+   $ ("absTable").innerHTML=h;
+  Array.prototype.forEach.call( $ ("absTable").querySelectorAll("[data-da]"),function(b){
+    b.addEventListener("click",function(){
+      db.absences=db.absences.filter(function(a){return a.id!==b.getAttribute("data-da");});
+      save(); renderAll();
+    });
+  });
+}
+function addAbs(){
+  var pid= $ ("aPerson").value, from= $ ("aFrom").value, to= $ ("aTo").value||from;
+  if(!pid||!from){ alert("Personne et date de début obligatoires."); return; }
+  if(to<from){ alert("La date de fin précède la date de début."); return; }
+  db.absences.push({id:uid(),personId:pid,from:from,to:to,start: $ ("aStart").value,end: $ ("aEnd").value,reason: $ ("aReason").value});
+  save(); renderAll();
+}
+
+/* ---------- CSV ---------- */
+function exportCsv(){
+  var monday=currentMonday(), openDays=[], i;
+  for(i=0;i<7;i++) if(db.hours[i]&&db.hours[i].open) openDays.push(i);
+  var csv="Plage;Emplacement;"+openDays.map(function(d){return DAYS[d]+" "+iso(addDays(monday,d));}).join(";")+"\n";
+  var rows={};
+  openDays.forEach(function(d){ slotsForDay(d).forEach(function(s){ rows[s.placeId+"|"+s.start+"|"+s.duration]=s; }); });
+  Object.keys(rows).map(function(k){return rows[k];}).sort(function(a,b){return toMin(a.start)-toMin(b.start);}).forEach(function(r){
