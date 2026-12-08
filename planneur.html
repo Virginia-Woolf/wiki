@@ -3,631 +3,511 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Planning de service public - Bibliothèque</title>
+<title>Planning de service public</title>
 <style>
-  :root{--bg:#f4f5f9;--card:#fff;--accent:#2f6fed;--ok:#2e9e5b;--bad:#d64545;--line:#d9dde7;}
-  *{box-sizing:border-box}
-  body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:0;background:var(--bg);color:#222;font-size:14px}
-  header{background:var(--accent);color:#fff;padding:10px 20px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
-  header h1{font-size:1.15rem;margin:0}
-  nav button{background:transparent;color:#fff;border:0;padding:8px 14px;cursor:pointer;border-radius:6px;font-size:.95rem}
-  nav button.active,nav button:hover{background:rgba(255,255,255,.22)}
-  main{padding:16px;max-width:1400px;margin:auto}
-  .card{background:var(--card);border-radius:10px;padding:16px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
-  h2{margin:0 0 10px;font-size:1.1rem} h3{margin:14px 0 6px;font-size:1rem}
-  label{display:block;font-size:.8rem;margin:6px 0 2px;color:#555}
-  input,select{padding:5px 7px;border:1px solid var(--line);border-radius:6px;font-size:.9rem}
-  .btn{background:var(--accent);color:#fff;border:0;padding:7px 12px;border-radius:6px;cursor:pointer;font-size:.88rem}
-  .btn.sec{background:#e6e9f1;color:#333}.btn.danger{background:var(--bad)}
-  .btn.small{padding:3px 8px;font-size:.78rem}
-  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
-  table{border-collapse:collapse;width:100%}
-  th,td{border:1px solid var(--line);padding:4px 6px;text-align:center;vertical-align:middle}
-  th{background:#eef1f8;font-size:.82rem}
-  td.left,th.left{text-align:left}
-  .hidden{display:none}
-  .chip{display:inline-block;padding:2px 8px;border-radius:10px;color:#fff;margin:1px;font-size:.78rem;white-space:nowrap}
-  .chip.locked{outline:2px solid #000}
-  .hint{color:#777;font-size:.82rem}
-  .grid td.cell{cursor:pointer;min-width:120px;height:46px}
-  .grid td.cell:hover{background:#f0f5ff}
-  .grid td.under{background:#fde8e8}
-  .grid td.off{background:#eee;cursor:default}
-  .grid .slotname{background:#eef1f8;font-weight:600;text-align:left;min-width:150px}
-  .alertline{color:var(--bad);margin:2px 0}
-  .okline{color:var(--ok)}
-  dialog{border:0;border-radius:10px;padding:18px;box-shadow:0 4px 24px rgba(0,0,0,.35);min-width:320px;max-width:95vw}
-  .tag{display:inline-block;background:#e6e9f1;border-radius:8px;padding:1px 7px;margin:1px;font-size:.75rem}
-  #saveStatus{margin-left:auto;font-size:.8rem;opacity:.9}
-  @media print{
-    header,.noprint,#tab-team,#tab-slots,#tab-hours,#tab-abs,#tab-data{display:none!important}
-    body{background:#fff}.card{box-shadow:none}#tab-plan{display:block!important}
-  }
+:root{--a:#2f6fed;--bad:#d64545;--ok:#2e9e5b;--l:#d9dde7}
+*{box-sizing:border-box}
+body{font-family:system-ui,Arial,sans-serif;margin:0;background:#f4f5f9;color:#222;font-size:14px}
+header{background:var(--a);color:#fff;padding:8px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header h1{font-size:1.1rem;margin:0}
+nav button{background:none;border:0;color:#fff;padding:7px 12px;border-radius:6px;cursor:pointer;font-size:.92rem}
+nav button.on,nav button:hover{background:rgba(255,255,255,.25)}
+main{max-width:1300px;margin:auto;padding:14px}
+.card{background:#fff;border-radius:10px;padding:14px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+h2{margin:0 0 8px;font-size:1.05rem}
+label{display:block;font-size:.78rem;color:#555;margin:4px 0 2px}
+input,select{padding:5px 7px;border:1px solid var(--l);border-radius:6px;font-size:.9rem}
+.btn{background:var(--a);color:#fff;border:0;padding:7px 12px;border-radius:6px;cursor:pointer}
+.btn.s{background:#e6e9f1;color:#333}.btn.d{background:var(--bad)}.btn.sm{padding:3px 8px;font-size:.78rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--l);padding:4px 6px;text-align:center}
+th{background:#eef1f8;font-size:.82rem}
+td.l,th.l{text-align:left}
+.hide{display:none}
+.hint{color:#777;font-size:.82rem}
+.chip{display:inline-block;padding:2px 8px;border-radius:10px;color:#fff;margin:1px;font-size:.78rem}
+td.cell{cursor:pointer;min-width:110px;height:44px}
+td.cell:hover{background:#f0f5ff}
+td.under{background:#fde8e8}
+td.off{background:#eee;cursor:default}
+.alert{color:var(--bad);margin:2px 0}
+dialog{border:0;border-radius:10px;padding:16px;box-shadow:0 4px 24px rgba(0,0,0,.35);min-width:300px}
+#status{margin-left:auto;font-size:.8rem}
+.ro .edit{display:none!important}
+@media print{header,.noprint{display:none!important}.tab{display:none!important}#t-plan{display:block!important}}
 </style>
 </head>
 <body>
 <header>
   <h1>📚 Planning de service public</h1>
   <nav id="nav">
-    <button data-tab="plan" class="active">Planning</button>
-    <button data-tab="team">Équipe</button>
-    <button data-tab="slots">Plages de service public</button>
-    <button data-tab="hours">Horaires d'ouverture</button>
-    <button data-tab="abs">Absences</button>
-    <button data-tab="data">Données</button>
+    <button data-t="plan" class="on">Planning</button>
+    <button data-t="team">Équipe</button>
+    <button data-t="slots">Plages SP</button>
+    <button data-t="hours">Horaires</button>
+    <button data-t="abs">Absences</button>
+    <button data-t="sync">Publication</button>
   </nav>
-  <span id="saveStatus"></span>
+  <span id="status"></span>
 </header>
 <main>
 
-<section id="tab-plan">
-  <div class="card noprint">
+<section id="t-plan" class="tab">
+  <div class="card noprint"><div class="row">
+    <div><label>Semaine du lundi</label><input type="date" id="wk"></div>
+    <button class="btn s" id="prev">◀</button><button class="btn s" id="next">▶</button>
+    <button class="btn edit" id="gen">⚙️ Générer</button>
+    <button class="btn s edit" id="clrAuto">Effacer l'auto</button>
+    <button class="btn s edit" id="clrAll">Tout effacer</button>
+    <button class="btn s" onclick="window.print()">🖨️ Imprimer</button>
+  </div>
+  <p class="hint edit">Clic sur une cellule : choisir les personnes (🔒 = manuel, conservé à la régénération). Rouge = incomplet.</p></div>
+  <div class="card" id="alerts"></div>
+  <div class="card" style="overflow:auto"><table id="grid"></table></div>
+</section>
+
+<section id="t-team" class="tab hide">
+  <div class="card edit"><h2>Ajouter une personne</h2><div class="row">
+    <div><label>Nom</label><input id="pName"></div>
+    <div><label>Couleur</label><input type="color" id="pColor" value="#2f6fed"></div>
+    <div><label>Déjeuner de</label><input type="time" id="pLf" value="12:00"></div>
+    <div><label>à</label><input type="time" id="pLt" value="13:00"></div>
+    <button class="btn" id="pAdd">Ajouter</button></div></div>
+  <div class="card" style="overflow:auto"><h2>Équipe</h2><table id="teamT"></table>
+  <p class="hint">Pour chaque jour : heure d'arrivée / départ (vide = ne travaille pas ce jour).</p></div>
+</section>
+
+<section id="t-slots" class="tab hide">
+  <div class="card edit"><h2>Emplacements</h2><div class="row">
+    <div><label>Nom (ex : Prêt, Renseignement)</label><input id="plName"></div>
+    <button class="btn" id="plAdd">Ajouter</button></div>
+    <div id="plList" style="margin-top:8px"></div></div>
+  <div class="card edit"><h2>Ajouter une plage de service public</h2><div class="row">
+    <div><label>Emplacement</label><select id="sPlace"></select></div>
+    <div><label>Début</label><input type="time" id="sStart" value="10:00"></div>
+    <div><label>Durée (min)</label><input type="number" id="sDur" value="120" min="15" step="15" style="width:80px"></div>
+    <div><label>Nb de personnes</label><input type="number" id="sNb" value="1" min="1" style="width:70px"></div>
+    <button class="btn" id="sAdd">Ajouter</button></div>
+    <label>Jours concernés</label><div id="sDays"></div></div>
+  <div class="card" style="overflow:auto"><h2>Plages définies</h2><table id="slotT"></table></div>
+</section>
+
+<section id="t-hours" class="tab hide">
+  <div class="card" style="overflow:auto"><h2>Horaires d'ouverture</h2><table id="hoursT"></table>
+  <button class="btn edit" id="hSave" style="margin-top:8px">Enregistrer</button>
+  <p class="hint">Par défaut : mardi–samedi ouvert, dimanche en option, lundi fermé.</p></div>
+</section>
+
+<section id="t-abs" class="tab hide">
+  <div class="card edit"><h2>Ajouter une absence / un congé</h2><div class="row">
+    <div><label>Personne</label><select id="aP"></select></div>
+    <div><label>Du</label><input type="date" id="aF"></div>
+    <div><label>Au</label><input type="date" id="aT"></div>
+    <div><label>De (option)</label><input type="time" id="aS"></div>
+    <div><label>À (option)</label><input type="time" id="aE"></div>
+    <div><label>Motif</label><input id="aR"></div>
+    <button class="btn" id="aAdd">Ajouter</button></div></div>
+  <div class="card" style="overflow:auto"><table id="absT"></table></div>
+</section>
+
+<section id="t-sync" class="tab hide">
+  <div class="card"><h2>Publication sur GitHub</h2>
+    <p class="hint">Tout le monde peut consulter. Pour publier, saisir la clé (token) : elle n'est jamais enregistrée.</p>
     <div class="row">
-      <div><label>Semaine du lundi</label><input type="date" id="weekStart"></div>
-      <button class="btn sec" id="btnPrev">◀</button>
-      <button class="btn sec" id="btnNext">▶</button>
-      <button class="btn" id="btnGen">⚙️ Générer la semaine</button>
-      <button class="btn sec" id="btnClearAuto">Effacer l'auto (garde le manuel)</button>
-      <button class="btn sec" id="btnClearAll">Tout effacer</button>
-      <button class="btn sec" id="btnPrint">🖨️ Imprimer</button>
-      <button class="btn sec" id="btnCsv">⬇️ CSV</button>
+      <div><label>Clé GitHub (token)</label><input type="password" id="tok" style="width:320px" autocomplete="off"></div>
+      <button class="btn" id="pub">⬆️ Publier</button>
+      <button class="btn s" id="pull">⬇️ Recharger depuis GitHub</button>
     </div>
-    <p class="hint">Clic sur une cellule = choisir les personnes (verrouillé 🔒, conservé à la régénération). Cellules rouges = incomplètes.</p>
-  </div>
-  <div class="card"><div id="alerts"></div><div id="planGrid" style="overflow-x:auto"></div></div>
-  <div class="card"><h2>Récapitulatif hebdomadaire</h2><div id="recap"></div></div>
-</section>
-
-<section id="tab-team" class="hidden">
-  <div class="card">
-    <h2 id="teamFormTitle">Ajouter une personne</h2>
+    <p id="syncMsg"></p>
+    <h2 style="margin-top:14px">Sauvegarde fichier</h2>
     <div class="row">
-      <div><label>Nom</label><input id="pName"></div>
-      <div><label>Couleur</label><input type="color" id="pColor" value="#2f6fed"></div>
-      <div><label>Max h service public / sem. (0 = illimité)</label><input type="number" id="pMax" value="0" min="0" step="0.5" style="width:90px"></div>
+      <button class="btn s" id="exp">Exporter JSON</button>
+      <input type="file" id="imp" accept=".json">
+      <button class="btn d edit" id="reset">Réinitialiser</button>
     </div>
-    <h3>Emplacements où la personne peut assurer le service</h3>
-    <div id="pPlaces"></div>
-    <h3>Horaires de travail par jour</h3>
-    <table id="schedTable"></table>
-    <p>
-      <button class="btn" id="btnSavePerson">💾 Enregistrer la personne</button>
-      <button class="btn sec" id="btnNewPerson">Nouvelle personne</button>
-    </p>
-  </div>
-  <div class="card"><h2>Équipe</h2><table id="teamTable"></table></div>
-</section>
-
-<section id="tab-slots" class="hidden">
-  <div class="card">
-    <h2>Emplacements de service public</h2>
-    <p class="hint">Ex. : Bureau de prêt, Renseignement, Salle jeunesse…</p>
-    <div class="row">
-      <div><label>Nouvel emplacement</label><input id="plName" placeholder="Bureau de prêt"></div>
-      <button class="btn" id="btnAddPlace">Ajouter</button>
-    </div>
-    <p id="placesList"></p>
-  </div>
-  <div class="card">
-    <h2 id="slotFormTitle">Ajouter une plage de service public</h2>
-    <div class="row">
-      <div><label>Nom (optionnel)</label><input id="sName" placeholder="Matin, Après-midi…"></div>
-      <div><label>Emplacement</label><select id="sPlace"></select></div>
-      <div><label>Début</label><input type="time" id="sStart" value="10:00"></div>
-      <div><label>Durée (min)</label><input type="number" id="sDur" value="120" min="15" step="15" style="width:90px"></div>
-      <div><label>Nombre de personnes</label><input type="number" id="sCount" value="1" min="1" style="width:80px"></div>
-    </div>
-    <label>Jours concernés</label>
-    <div id="sDays"></div>
-    <p>
-      <button class="btn" id="btnSaveSlot">💾 Enregistrer la plage</button>
-      <button class="btn sec" id="btnNewSlot">Nouvelle plage</button>
-    </p>
-  </div>
-  <div class="card"><h2>Plages définies</h2><table id="slotsTable"></table></div>
-</section>
-
-<section id="tab-hours" class="hidden">
-  <div class="card">
-    <h2>Horaires d'ouverture de la bibliothèque</h2>
-    <table id="hoursTable"></table>
-    <p class="hint">Par défaut : mardi → samedi. Cochez « Ouvert » pour le dimanche si besoin.</p>
-    <p><button class="btn" id="btnSaveHours">💾 Enregistrer</button></p>
   </div>
 </section>
-
-<section id="tab-abs" class="hidden">
-  <div class="card">
-    <h2>Ajouter une absence / un congé</h2>
-    <div class="row">
-      <div><label>Personne</label><select id="aPerson"></select></div>
-      <div><label>Du</label><input type="date" id="aFrom"></div>
-      <div><label>Au</label><input type="date" id="aTo"></div>
-      <div><label>De (optionnel)</label><input type="time" id="aStart"></div>
-      <div><label>À (optionnel)</label><input type="time" id="aEnd"></div>
-      <div><label>Motif</label><input id="aReason" placeholder="Congé, formation…"></div>
-      <button class="btn" id="btnAddAbs">Ajouter</button>
-    </div>
-    <p class="hint">Sans heures = journée(s) entière(s).</p>
-  </div>
-  <div class="card"><h2>Absences enregistrées</h2><table id="absTable"></table></div>
-</section>
-
-<section id="tab-data" class="hidden">
-  <div class="card">
-    <h2>Sauvegarde de la configuration</h2>
-    <p class="hint">Les données sont enregistrées automatiquement dans ce navigateur. Exportez régulièrement un fichier JSON à conserver (ex. dans kDrive) : c'est la vraie sauvegarde.</p>
-    <p>
-      <button class="btn" id="btnExport">⬇️ Exporter (JSON)</button>
-      <label style="display:inline-block">Importer : <input type="file" id="fileImport" accept=".json,application/json"></label>
-    </p>
-    <p><button class="btn danger" id="btnReset">Réinitialiser toutes les données</button></p>
-  </div>
-</section>
-
 </main>
 
-<dialog id="dlg">
-  <h3 id="dlgTitle"></h3>
-  <div id="dlgBody"></div>
-  <p><button class="btn sec" id="dlgClose">Fermer</button></p>
-</dialog>
+<dialog id="dlg"><h2 id="dT"></h2><div id="dB"></div>
+  <div class="row" style="margin-top:10px">
+    <button class="btn" id="dOk">OK</button><button class="btn s" id="dNo">Annuler</button></div></dialog>
 
 <script>
 "use strict";
-(function(){
+/* ====== CONFIG GITHUB : à adapter ====== */
+var OWNER="VOTRE_COMPTE", REPO="VOTRE_DEPOT", BRANCH="main", FILE="planning-data.json";
+/* ======================================= */
+var LS="planning_draft_v1";
+var DAYS=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
+var db=null, remoteSha=null, dirty=false;
 
-var DAYS = ["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
-var STORE = "planningBiblio.v2";
-var COLORS = ["#2f6fed","#2e9e5b","#e8743b","#9b51e0","#d64545","#1aa0a0","#c2891a","#5d6d7e","#b03a8a","#4a7c2f"];
+function $(i){return document.getElementById(i);}
+function uid(){return "i"+Math.random().toString(36).slice(2,9);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&","<":"<",">":">",'"':""","'":"'"}[c];});}
+function pad(n){return (n<10?"0":"")+n;}
+function iso(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+function parse(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2]);}
+function addD(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x;}
+function tm(s){if(!s)return null;var p=s.split(":");return +p[0]*60+ +p[1];}
+function hm(m){return pad(Math.floor(m/60))+":"+pad(m%60);}
+function monday(s){var d=s?parse(s):new Date();var w=(d.getDay()+6)%7;return addD(d,-w);}
 
-function uid(){ return Math.random().toString(36).slice(2,9); }
-function defaultDB(){
-  var p1=uid(), p2=uid(), hours={};
-  for(var i=0;i<7;i++){
-    hours[i]={open:(i>=1&&i<=5), from:"10:00", to:"18:00", lunchClose:false, lunchFrom:"12:00", lunchTo:"14:00"};
-  }
-  hours[1].from="14:00";
-  hours[5].to="17:00";
-  return { places:[{id:p1,name:"Bureau de prêt"},{id:p2,name:"Renseignement"}], slots:[], people:[], absences:[], hours:hours, plan:{} };
+function defaults(){
+  var h=[];
+  for(var i=0;i<7;i++)h.push({open:i>=1&&i<=5,from:"10:00",to:"18:00",lc:false,lf:"12:30",lt:"14:00"});
+  return {v:1,people:[],places:[{id:uid(),name:"Accueil"}],slots:[],hours:h,absences:[],plan:{}};
 }
-function load(){
-  try{
-    var raw=localStorage.getItem(STORE);
-    if(!raw) return defaultDB();
-    var d=JSON.parse(raw);
-    if(!d||!d.hours||!d.places) return defaultDB();
-    d.slots=d.slots||[]; d.people=d.people||[]; d.absences=d.absences||[]; d.plan=d.plan||{};
-    return d;
-  }catch(e){ return defaultDB(); }
+function fix(o){
+  var d=defaults();
+  if(!o||typeof o!=="object")return d;
+  ["people","places","slots","absences"].forEach(function(k){if(Array.isArray(o[k]))d[k]=o[k];});
+  if(Array.isArray(o.hours)&&o.hours.length===7)d.hours=o.hours;
+  if(o.plan&&typeof o.plan==="object")d.plan=o.plan;
+  return d;
 }
-var db=load();
-function save(){
-  try{
-    localStorage.setItem(STORE, JSON.stringify(db));
-    var t=new Date();
-    $("saveStatus").textContent="💾 Enregistré à "+("0"+t.getHours()).slice(-2)+":"+("0"+t.getMinutes()).slice(-2)+":"+("0"+t.getSeconds()).slice(-2);
-  }catch(e){
-    $("saveStatus").textContent="⚠️ Sauvegarde navigateur impossible : exportez en JSON";
-  }
+function persist(){
+  dirty=true;
+  try{localStorage.setItem(LS,JSON.stringify(db));}catch(e){}
+  status();
 }
+function status(){$("status").textContent=dirty?"● modifications non publiées":"✔ à jour";}
 
-function  $ (id){ return document.getElementById(id); }
-function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&","<":"<",">":">",'"':""","'":"'"}[c];}); }
-function toMin(t){ if(!t) return null; var a=t.split(":"); return (+a[0])*60+(+a[1]); }
-function toHM(m){ return ("0"+Math.floor(m/60)).slice(-2)+":"+("0"+(m%60)).slice(-2); }
-function iso(d){ return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2); }
-function parseISO(s){ var a=s.split("-"); return new Date(+a[0],+a[1]-1,+a[2]); }
-function addDays(d,n){ var x=new Date(d.getTime()); x.setDate(x.getDate()+n); return x; }
-function mondayOf(d){ var x=new Date(d.getTime()); x.setHours(0,0,0,0); x.setDate(x.getDate()-((x.getDay()+6)%7)); return x; }
-function getPerson(id){ for(var i=0;i<db.people.length;i++) if(db.people[i].id===id) return db.people[i]; return null; }
-function getPlace(id){ for(var i=0;i<db.places.length;i++) if(db.places[i].id===id) return db.places[i]; return null; }
-function getSlot(id){ for(var i=0;i<db.slots.length;i++) if(db.slots[i].id===id) return db.slots[i]; return null; }
-function currentMonday(){ var v= $ ("weekStart").value; return mondayOf(v?parseISO(v):new Date()); }
-function download(name, content, type){
-  var a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([content],{type:type})); a.download=name;
-  document.body.appendChild(a); a.click(); document.body.removeChild(a);
-}
-
-/* ---------- disponibilité ---------- */
-function isAbsent(p, dateISO, s, e){
+/* ---------- accès ---------- */
+function person(id){return db.people.filter(function(p){return p.id===id;})[0];}
+function place(id){return db.places.filter(function(p){return p.id===id;})[0];}
+function isAbsent(pid,date,s,e){
   return db.absences.some(function(a){
-    if(a.personId!==p.id) return false;
-    if(dateISO<a.from||dateISO>a.to) return false;
-    if(!a.start||!a.end) return true;
-    return s<toMin(a.end) && e>toMin(a.start);
+    if(a.pid!==pid||date<a.from||date>a.to)return false;
+    if(!a.s||!a.e)return true;
+    return tm(a.s)<e&&tm(a.e)>s;
   });
 }
-function isAvailable(p, dayIdx, dateISO, s, e){
-  var d=p.sched&&p.sched[dayIdx];
-  if(!d||!d.work) return false;
-  var a=toMin(d.arrive), l=toMin(d.leave);
-  if(a==null||l==null) return false;
-  if(s<a||e>l) return false;
-  if(d.lunchStart&&d.lunchEnd){
-    var ls=toMin(d.lunchStart), le=toMin(d.lunchEnd);
-    if(s<le&&e>ls) return false;
-  }
-  return !isAbsent(p,dateISO,s,e);
+function available(p,dayIdx,date,start,end){
+  var w=p.week&&p.week[dayIdx];
+  if(!w||!w.f||!w.t)return false;
+  if(tm(w.f)>start||tm(w.t)<end)return false;
+  if(p.lf&&p.lt&&tm(p.lf)<end&&tm(p.lt)>start)return false;
+  return !isAbsent(p.id,date,start,end);
 }
-function canWorkAt(p, placeId){
-  if(!p.places||p.places.length===0) return true;
-  return p.places.indexOf(placeId)>=0;
-}
-function slotsForDay(dayIdx){
+function slotsOf(dayIdx){
   var h=db.hours[dayIdx];
-  if(!h||!h.open) return [];
-  var o=toMin(h.from), c=toMin(h.to), out=[];
-  db.slots.forEach(function(s){
-    if(s.days.indexOf(dayIdx)<0) return;
-    var st=toMin(s.start), en=st+s.duration;
-    if(st<o||en>c) return;
-    if(h.lunchClose){
-      var ls=toMin(h.lunchFrom), le=toMin(h.lunchTo);
-      if(st<le&&en>ls) return;
-    }
-    out.push(s);
-  });
-  out.sort(function(a,b){return toMin(a.start)-toMin(b.start);});
-  return out;
+  if(!h||!h.open)return [];
+  return db.slots.filter(function(s){
+    if(s.days.indexOf(dayIdx)<0)return false;
+    var a=tm(s.start),b=a+s.dur;
+    if(a<tm(h.from)||b>tm(h.to))return false;
+    if(h.lc&&tm(h.lf)<b&&tm(h.lt)>a)return false;
+    return true;
+  }).sort(function(a,b){return tm(a.start)-tm(b.start);});
 }
 
 /* ---------- génération ---------- */
-function generateWeek(monday){
-  var hoursOf={}; db.people.forEach(function(p){hoursOf[p.id]=0;});
-  var d;
-  for(d=0;d<7;d++){
-    var dp0=db.plan[iso(addDays(monday,d))]; if(!dp0) continue;
-    Object.keys(dp0).forEach(function(sid){
-      var sl=getSlot(sid); if(!sl) return;
-      dp0[sid].forEach(function(a){ if(a.locked) hoursOf[a.id]=(hoursOf[a.id]||0)+sl.duration/60; });
+function generate(){
+  var mon=monday($("wk").value);
+  var load={};
+  db.people.forEach(function(p){load[p.id]=0;});
+  for(var d=0;d<7;d++){
+    var date=iso(addD(mon,d));
+    slotsOf(d).forEach(function(s){
+      var key=date+"|"+s.id, cur=db.plan[key]||{ids:[],lock:false};
+      if(cur.lock){cur.ids.forEach(function(i){load[i]=(load[i]||0)+1;});return;}
+      var a=tm(s.start),b=a+s.dur;
+      var cand=db.people.filter(function(p){
+        return available(p,d,date,a,b)&&(!s.pids||!s.pids.length||s.pids.indexOf(p.id)>=0);
+      });
+      var busy=[];
+      db.slots.forEach(function(o){
+        var k=date+"|"+o.id,x=db.plan[k];
+        if(o.id!==s.id&&x&&x.ids&&tm(o.start)<b&&tm(o.start)+o.dur>a)busy=busy.concat(x.ids);
+      });
+      cand=cand.filter(function(p){return busy.indexOf(p.id)<0;});
+      cand.sort(function(x,y){return (load[x.id]||0)-(load[y.id]||0);});
+      var ids=cand.slice(0,s.nb).map(function(p){return p.id;});
+      ids.forEach(function(i){load[i]=(load[i]||0)+1;});
+      db.plan[key]={ids:ids,lock:false};
     });
   }
-  for(d=0;d<7;d++){
-    (function(d){
-      var key=iso(addDays(monday,d));
-      var daySlots=slotsForDay(d);
-      var dayPlan=db.plan[key]=db.plan[key]||{};
-      Object.keys(dayPlan).forEach(function(sid){ dayPlan[sid]=dayPlan[sid].filter(function(a){return a.locked;}); });
-      daySlots.forEach(function(s){
-        var list=dayPlan[s.id]=dayPlan[s.id]||[];
-        var st=toMin(s.start), en=st+s.duration;
-        while(list.length<s.count){
-          var cands=db.people.filter(function(p){
-            if(list.some(function(a){return a.id===p.id;})) return false;
-            if(!canWorkAt(p,s.placeId)) return false;
-            if(!isAvailable(p,d,key,st,en)) return false;
-            if(p.maxHours>0 && hoursOf[p.id]+s.duration/60>p.maxHours) return false;
-            var busy=daySlots.some(function(o){
-              if(o.id===s.id) return false;
-              var ol=dayPlan[o.id]||[];
-              if(!ol.some(function(a){return a.id===p.id;})) return false;
-              var os=toMin(o.start), oe=os+o.duration;
-              return st<oe&&en>os;
-            });
-            return !busy;
-          });
-          if(!cands.length) break;
-          cands.sort(function(a,b){return hoursOf[a.id]-hoursOf[b.id];});
-          list.push({id:cands[0].id, locked:false});
-          hoursOf[cands[0].id]+=s.duration/60;
-        }
-      });
-    })(d);
-  }
-  save();
+  persist();renderPlan();
 }
-function clearAuto(monday){
-  for(var d=0;d<7;d++){
-    var dp=db.plan[iso(addDays(monday,d))]; if(!dp) continue;
-    Object.keys(dp).forEach(function(sid){ dp[sid]=dp[sid].filter(function(a){return a.locked;}); });
-  }
-  save();
-}
-function clearAll(monday){ for(var d=0;d<7;d++) delete db.plan[iso(addDays(monday,d))]; save(); }
 
 /* ---------- rendu planning ---------- */
 function renderPlan(){
-  var monday=currentMonday();
-  var openDays=[], i;
-  for(i=0;i<7;i++) if(db.hours[i]&&db.hours[i].open) openDays.push(i);
+  var mon=monday($("wk").value);
+  var days=[];for(var i=0;i<7;i++)if(db.hours[i].open)days.push(i);
   var rows={};
-  openDays.forEach(function(d){
-    slotsForDay(d).forEach(function(s){
-      var k=s.placeId+"|"+s.start+"|"+s.duration;
-      if(!rows[k]) rows[k]={placeId:s.placeId,start:s.start,duration:s.duration,name:s.name};
-    });
-  });
-  var rowList=Object.keys(rows).map(function(k){return rows[k];});
-  rowList.sort(function(a,b){ return toMin(a.start)-toMin(b.start) || (a.placeId<b.placeId?-1:1); });
-
-  if(!openDays.length||!rowList.length){
-    $("planGrid").innerHTML="<p class='hint'>Aucune plage à afficher. Vérifiez « Horaires d'ouverture » et créez des plages dans « Plages de service public ».</p>";
-    $("alerts").innerHTML=""; $("recap").innerHTML=""; return;
-  }
+  days.forEach(function(d){slotsOf(d).forEach(function(s){
+    rows[s.placeId+"|"+s.start+"|"+s.dur]={placeId:s.placeId,start:s.start,dur:s.dur};
+  });});
+  var list=Object.keys(rows).map(function(k){return rows[k];}).sort(function(a,b){
+    return tm(a.start)-tm(b.start)||(a.placeId<b.placeId?-1:1);});
+  var h="<tr><th class='l'>Plage</th>"+days.map(function(d){
+    return "<th>"+DAYS[d]+"<br><small>"+iso(addD(mon,d))+"</small></th>";}).join("")+"</tr>";
   var alerts=[];
-  var html="<table class='grid'><tr><th class='left'>Plage</th>";
-  openDays.forEach(function(d){ var dt=addDays(monday,d); html+="<th>"+DAYS[d]+" "+dt.getDate()+"/"+(dt.getMonth()+1)+"</th>"; });
-  html+="</tr>";
-  rowList.forEach(function(r){
-    var pl=getPlace(r.placeId);
-    html+="<tr><td class='slotname'>"+esc(r.start)+"–"+toHM(toMin(r.start)+r.duration)+"<br><small>"+esc(pl?pl.name:"?")+(r.name?" · "+esc(r.name):"")+"</small></td>";
-    openDays.forEach(function(d){
-      var key=iso(addDays(monday,d));
-      var s=slotsForDay(d).filter(function(x){return x.placeId===r.placeId&&x.start===r.start&&x.duration===r.duration;})[0];
-      if(!s){ html+="<td class='off'></td>"; return; }
-      var list=(db.plan[key]||{})[s.id]||[];
-      var under=list.length<s.count;
-      if(under) alerts.push(DAYS[d]+" "+r.start+" ("+(pl?pl.name:"?")+") : "+list.length+"/"+s.count);
-      var chips=list.map(function(a){
-        var p=getPerson(a.id); if(!p) return "";
-        return "<span class='chip"+(a.locked?" locked":"")+"' style='background:"+esc(p.color)+"'>"+(a.locked?"🔒 ":"")+esc(p.name)+"</span>";
-      }).join("");
-      html+="<td class='cell"+(under?" under":"")+"' data-key='"+key+"' data-sid='"+s.id+"' data-d='"+d+"'>"+(chips||"<em style='color:#aaa'>—</em>")+(under&&list.length?"<br><small style='color:#c33'>"+list.length+"/"+s.count+"</small>":"")+"</td>";
+  list.forEach(function(r){
+    var pl=place(r.placeId);
+    h+="<tr><th class='l'>"+r.start+"–"+hm(tm(r.start)+r.dur)+"<br><small>"+esc(pl?pl.name:"?")+"</small></th>";
+    days.forEach(function(d){
+      var date=iso(addD(mon,d));
+      var s=slotsOf(d).filter(function(x){return x.placeId===r.placeId&&x.start===r.start&&x.dur===r.dur;})[0];
+      if(!s){h+="<td class='off'></td>";return;}
+      var c=db.plan[date+"|"+s.id]||{ids:[],lock:false};
+      var chips=c.ids.map(function(i){var p=person(i);
+        return p?"<span class='chip' style='background:"+esc(p.color)+"'>"+(c.lock?"🔒 ":"")+esc(p.name)+"</span>":"";}).join("");
+      var under=c.ids.length<s.nb;
+      if(under)alerts.push(DAYS[d]+" "+date+" "+r.start+" "+(pl?pl.name:"")+" : "+c.ids.length+"/"+s.nb);
+      h+="<td class='cell"+(under?" under":"")+"' data-k='"+date+"|"+s.id+"' data-d='"+d+"'>"+(chips||"<span class='hint'>—</span>")+"</td>";
     });
-    html+="</tr>";
+    h+="</tr>";
   });
-  html+="</table>";
-  $("planGrid").innerHTML=html;
-   $ ("alerts").innerHTML=alerts.length
-    ? alerts.map(function(a){return "<div class='alertline'>⚠️ "+esc(a)+"</div>";}).join("")
-    : "<div class='okline'>✅ Toutes les plages sont pourvues.</div>";
-  Array.prototype.forEach.call( $ ("planGrid").querySelectorAll("td.cell"),function(td){
-    td.addEventListener("click",function(){ openAssign(td.getAttribute("data-key"),td.getAttribute("data-sid"),+td.getAttribute("data-d")); });
+  if(!list.length)h+="<tr><td class='hint'>Aucune plage définie (onglet Plages SP).</td></tr>";
+  $("grid").innerHTML=h;
+  $("alerts").innerHTML=alerts.length?alerts.map(function(a){return "<div class='alert'>⚠️ "+esc(a)+"</div>";}).join(""):"<span style='color:var(--ok)'>✔ Toutes les plages sont pourvues.</span>";
+  Array.prototype.forEach.call($("grid").querySelectorAll("td.cell"),function(td){
+    td.addEventListener("click",function(){editCell(td.getAttribute("data-k"),+td.getAttribute("data-d"));});
   });
-  renderRecap(monday);
 }
-function renderRecap(monday){
-  var tot={}; db.people.forEach(function(p){tot[p.id]=0;});
-  for(var d=0;d<7;d++){
-    var dp=db.plan[iso(addDays(monday,d))]||{};
-    Object.keys(dp).forEach(function(sid){
-      var s=getSlot(sid); if(!s) return;
-      dp[sid].forEach(function(a){ tot[a.id]=(tot[a.id]||0)+s.duration/60; });
-    });
-  }
-  var h="<table><tr><th class='left'>Personne</th><th>Heures de service public</th><th>Max</th></tr>";
-  db.people.forEach(function(p){
-    h+="<tr><td class='left'><span class='chip' style='background:"+esc(p.color)+"'>"+esc(p.name)+"</span></td><td>"+(Math.round((tot[p.id]||0)*100)/100)+" h</td><td>"+(p.maxHours||"—")+"</td></tr>";
-  });
-  $("recap").innerHTML=h+"</table>";
+
+/* ---------- dialogue ---------- */
+var dlgCb=null;
+function dialog(title,html,cb){
+  $("dT").textContent=title;$("dB").innerHTML=html;dlgCb=cb;
+  var d=$("dlg");if(d.showModal)d.showModal();else d.setAttribute("open","");
 }
-function openAssign(key,sid,dayIdx){
-  var s=getSlot(sid); if(!s) return;
-  var dp=db.plan[key]=db.plan[key]||{};
-  var list=dp[sid]=dp[sid]||[];
-  var st=toMin(s.start), en=st+s.duration, pl=getPlace(s.placeId);
-  $("dlgTitle").textContent=DAYS[dayIdx]+" "+key+" — "+s.start+"–"+toHM(en)+" ("+(pl?pl.name:"?")+")";
-  var html="";
+function closeDlg(){var d=$("dlg");if(d.close)d.close();else d.removeAttribute("open");}
+function editCell(key,dayIdx){
+  if(document.body.classList.contains("ro"))return;
+  var parts=key.split("|"),date=parts[0],sid=parts[1];
+  var s=db.slots.filter(function(x){return x.id===sid;})[0];if(!s)return;
+  var cur=db.plan[key]||{ids:[],lock:false};
+  var a=tm(s.start),b=a+s.dur;
+  var h="<p class='hint'>Besoin : "+s.nb+" personne(s). Grisé = indisponible.</p>";
   db.people.forEach(function(p){
-    var on=list.some(function(a){return a.id===p.id;});
-    var ok=isAvailable(p,dayIdx,key,st,en);
-    html+="<label style='display:flex;gap:8px;align-items:center;font-size:.95rem;color:#222'>"+
-      "<input type='checkbox' data-p='"+p.id+"' "+(on?"checked":"")+"> "+
-      "<span class='chip' style='background:"+esc(p.color)+"'>"+esc(p.name)+"</span>"+
-      (ok?"":"<small style='color:#c33'>(indisponible selon horaires/absences)</small>")+"</label>";
+    var ok=available(p,dayIdx,date,a,b),chk=cur.ids.indexOf(p.id)>=0;
+    h+="<label style='font-size:.9rem;color:"+(ok?"#222":"#aaa")+"'><input type='checkbox' value='"+p.id+"'"+(chk?" checked":"")+"> "+esc(p.name)+(ok?"":" (indisponible)")+"</label>";
   });
-  if(!db.people.length) html="<p class='hint'>Aucune personne dans l'équipe.</p>";
-  html+="<p class='hint'>Requis : "+s.count+" personne(s). Les choix manuels sont verrouillés 🔒.</p>";
-   $ ("dlgBody").innerHTML=html;
-  Array.prototype.forEach.call( $ ("dlgBody").querySelectorAll("input[type=checkbox]"),function(cb){
-    cb.addEventListener("change",function(){
-      var pid=cb.getAttribute("data-p");
-      if(cb.checked){ dp[sid].push({id:pid,locked:true}); }
-      else { dp[sid]=dp[sid].filter(function(a){return a.id!==pid;}); }
-      save(); renderPlan();
-    });
+  dialog(DAYS[dayIdx]+" "+date+" "+s.start,h,function(){
+    var ids=[];Array.prototype.forEach.call($("dB").querySelectorAll("input:checked"),function(i){ids.push(i.value);});
+    db.plan[key]={ids:ids,lock:true};persist();renderPlan();
   });
-  $("dlg").showModal();
 }
 
 /* ---------- équipe ---------- */
-var editingPerson=null;
-function defaultSched(){
-  var s={};
-  for(var i=0;i<7;i++) s[i]={work:(i>=1&&i<=5),arrive:"09:30",leave:"18:00",lunchStart:"12:30",lunchEnd:"13:30"};
-  return s;
-}
-function buildPlacesBoxes(selected){
-  $("pPlaces").innerHTML=db.places.map(function(pl){
-    var on=!selected||selected.length===0||selected.indexOf(pl.id)>=0;
-    return "<label style='display:inline-block;margin-right:14px;font-size:.9rem;color:#222'><input type='checkbox' data-pl='"+pl.id+"' "+(on?"checked":"")+"> "+esc(pl.name)+"</label>";
-  }).join("")||"<span class='hint'>Créez d'abord des emplacements dans « Plages de service public ».</span>";
-}
-function buildSched(sched){
-  var h="<tr><th class='left'>Jour</th><th>Travaille</th><th>Arrivée</th><th>Départ</th><th>Déjeuner début</th><th>Déjeuner fin</th></tr>";
-  for(var i=0;i<7;i++){
-    var d=sched[i]||{work:false,arrive:"09:30",leave:"18:00",lunchStart:"12:30",lunchEnd:"13:30"};
-    h+="<tr><td class='left'>"+DAYS[i]+"</td>"+
-    "<td><input type='checkbox' id='w"+i+"' "+(d.work?"checked":"")+"></td>"+
-    "<td><input type='time' id='a"+i+"' value='"+(d.arrive||"")+"'></td>"+
-    "<td><input type='time' id='l"+i+"' value='"+(d.leave||"")+"'></td>"+
-    "<td><input type='time' id='ls"+i+"' value='"+(d.lunchStart||"")+"'></td>"+
-    "<td><input type='time' id='le"+i+"' value='"+(d.lunchEnd||"")+"'></td></tr>";
-  }
-   $ ("schedTable").innerHTML=h;
-}
-function readSched(){
-  var s={};
-  for(var i=0;i<7;i++) s[i]={work: $ ("w"+i).checked,arrive: $ ("a"+i).value,leave: $ ("l"+i).value,lunchStart: $ ("ls"+i).value,lunchEnd: $ ("le"+i).value};
-  return s;
-}
-function newPerson(){
-  editingPerson=null;
-  $("teamFormTitle").textContent="Ajouter une personne";
-  $("pName").value=""; $("pColor").value=COLORS[db.people.length%COLORS.length]; $("pMax").value=0;
-  buildPlacesBoxes(null); buildSched(defaultSched());
-}
 function renderTeam(){
-  var h="<tr><th class='left'>Nom</th><th class='left'>Emplacements</th><th class='left'>Horaires</th><th></th></tr>";
+  var h="<tr><th class='l'>Nom</th><th>Couleur</th><th>Déjeuner</th>"+DAYS.map(function(d){return "<th>"+d.slice(0,3)+"</th>";}).join("")+"<th></th></tr>";
   db.people.forEach(function(p){
-    var sum=[]; for(var i=0;i<7;i++){ var d=p.sched&&p.sched[i]; if(d&&d.work) sum.push(DAYS[i].slice(0,3)+" "+d.arrive+"-"+d.leave); }
-    var ids=(p.places&&p.places.length)?p.places:db.places.map(function(x){return x.id;});
-    var pls=ids.map(function(id){var pl=getPlace(id);return pl?"<span class='tag'>"+esc(pl.name)+"</span>":"";}).join("");
-    h+="<tr><td class='left'><span class='chip' style='background:"+esc(p.color)+"'>"+esc(p.name)+"</span></td><td class='left'>"+pls+"</td><td class='left' style='font-size:.78rem'>"+esc(sum.join(" · "))+"</td>"+
-    "<td><button class='btn sec small' data-edit='"+p.id+"'>Modifier</button> <button class='btn danger small' data-del='"+p.id+"'>Suppr.</button></td></tr>";
+    h+="<tr><td class='l'>"+esc(p.name)+"</td><td><span class='chip' style='background:"+esc(p.color)+"'>&nbsp;</span></td>"+
+    "<td><input type='time' data-p='"+p.id+"' data-f='lf' value='"+(p.lf||"")+"'> <input type='time' data-p='"+p.id+"' data-f='lt' value='"+(p.lt||"")+"'></td>";
+    for(var i=0;i<7;i++){
+      var w=(p.week&&p.week[i])||{f:"",t:""};
+      h+="<td><input type='time' data-p='"+p.id+"' data-d='"+i+"' data-f='f' value='"+w.f+"'><br><input type='time' data-p='"+p.id+"' data-d='"+i+"' data-f='t' value='"+w.t+"'></td>";
+    }
+    h+="<td><button class='btn d sm edit' data-del='"+p.id+"'>×</button></td></tr>";
   });
-  if(!db.people.length) h+="<tr><td colspan='4' class='hint'>Aucune personne. Ajoutez-en ci-dessus.</td></tr>";
-   $ ("teamTable").innerHTML=h;
-  Array.prototype.forEach.call( $ ("teamTable").querySelectorAll("[data-edit]"),function(b){
-    b.addEventListener("click",function(){
-      var p=getPerson(b.getAttribute("data-edit")); if(!p) return;
-      editingPerson=p.id; $("teamFormTitle").textContent="Modifier : "+p.name;
-      $("pName").value=p.name; $("pColor").value=p.color;  $ ("pMax").value=p.maxHours||0;
-      buildPlacesBoxes(p.places); buildSched(p.sched||defaultSched());
-      window.scrollTo(0,0);
+  if(!db.people.length)h+="<tr><td colspan='11' class='hint'>Aucune personne.</td></tr>";
+  $("teamT").innerHTML=h;
+  Array.prototype.forEach.call($("teamT").querySelectorAll("input[data-p]"),function(inp){
+    inp.addEventListener("change",function(){
+      var p=person(inp.getAttribute("data-p")),f=inp.getAttribute("data-f"),d=inp.getAttribute("data-d");
+      if(d===null){p[f]=inp.value;}
+      else{p.week=p.week||[];p.week[+d]=p.week[+d]||{f:"",t:""};p.week[+d][f]=inp.value;}
+      persist();
     });
   });
-  Array.prototype.forEach.call( $ ("teamTable").querySelectorAll("[data-del]"),function(b){
+  Array.prototype.forEach.call($("teamT").querySelectorAll("[data-del]"),function(b){
     b.addEventListener("click",function(){
-      if(!confirm("Supprimer cette personne ?")) return;
+      if(!confirm("Supprimer cette personne ?"))return;
       var id=b.getAttribute("data-del");
       db.people=db.people.filter(function(p){return p.id!==id;});
-      db.absences=db.absences.filter(function(a){return a.personId!==id;});
-      Object.keys(db.plan).forEach(function(k){ Object.keys(db.plan[k]).forEach(function(sid){ db.plan[k][sid]=db.plan[k][sid].filter(function(a){return a.id!==id;}); }); });
-      save(); renderAll();
+      db.absences=db.absences.filter(function(a){return a.pid!==id;});
+      persist();renderAll();
     });
   });
 }
-function savePerson(){
-  var name= $ ("pName").value.trim(); if(!name){ alert("Le nom est obligatoire."); return; }
-  var places=[]; Array.prototype.forEach.call( $ ("pPlaces").querySelectorAll("input[type=checkbox]"),function(c){ if(c.checked) places.push(c.getAttribute("data-pl")); });
-  var obj={id:editingPerson||uid(),name:name,color: $ ("pColor").value,maxHours:+ $ ("pMax").value||0,places:places,sched:readSched()};
-  var idx=-1; db.people.forEach(function(p,i){ if(p.id===obj.id) idx=i; });
-  if(idx>=0) db.people[idx]=obj; else db.people.push(obj);
-  save(); newPerson(); renderAll();
+function addPerson(){
+  var n=$("pName").value.trim();if(!n){alert("Nom requis.");return;}
+  var wk=[];for(var i=0;i<7;i++){var h=db.hours[i];wk.push(h.open?{f:h.from,t:h.to}:{f:"",t:""});}
+  db.people.push({id:uid(),name:n,color:$("pColor").value,lf:$("pLf").value,lt:$("pLt").value,week:wk});
+  $("pName").value="";persist();renderAll();
 }
 
-/* ---------- emplacements & plages ---------- */
-var editingSlot=null;
-function renderPlaces(){
-   $ ("placesList").innerHTML=db.places.map(function(p){
-    return "<span class='tag' style='font-size:.9rem;padding:3px 10px'>"+esc(p.name)+" <a href='#' data-delpl='"+p.id+"' style='color:#c33;text-decoration:none'>×</a></span>";
-  }).join(" ")||"<span class='hint'>Aucun emplacement.</span>";
-  Array.prototype.forEach.call( $ ("placesList").querySelectorAll("[data-delpl]"),function(a){
-    a.addEventListener("click",function(e){
-      e.preventDefault();
-      var id=a.getAttribute("data-delpl");
-      if(db.slots.some(function(s){return s.placeId===id;})){ alert("Cet emplacement est utilisé par des plages. Supprimez d'abord ces plages."); return; }
-      db.places=db.places.filter(function(p){return p.id!==id;});
-      save(); renderAll();
-    });
-  });
-  var cur=$("sPlace").value;
+/* ---------- emplacements et plages ---------- */
+function renderSlots(){
+  $("plList").innerHTML=db.places.map(function(p){
+    return "<span class='chip' style='background:#556'>"+esc(p.name)+" <a href='#' data-dp='"+p.id+"' style='color:#fff'>×</a></span>";}).join("");
   $("sPlace").innerHTML=db.places.map(function(p){return "<option value='"+p.id+"'>"+esc(p.name)+"</option>";}).join("");
-  if(cur)  $ ("sPlace").value=cur;
+  var dh="";for(var i=0;i<7;i++)dh+="<label style='display:inline-block;margin-right:10px'><input type='checkbox' class='sd' value='"+i+"'"+(db.hours[i].open?" checked":"")+"> "+DAYS[i]+"</label>";
+  $("sDays").innerHTML=dh;
+  var h="<tr><th class='l'>Emplacement</th><th>Début</th><th>Fin</th><th>Durée</th><th>Nb</th><th>Jours</th><th></th></tr>";
+  db.slots.slice().sort(function(a,b){return tm(a.start)-tm(b.start);}).forEach(function(s){
+    var pl=place(s.placeId);
+    h+="<tr><td class='l'>"+esc(pl?pl.name:"?")+"</td><td>"+s.start+"</td><td>"+hm(tm(s.start)+s.dur)+"</td><td>"+s.dur+" min</td><td>"+s.nb+"</td><td>"+
+    s.days.map(function(d){return DAYS[d].slice(0,3);}).join(" ")+"</td><td><button class='btn d sm edit' data-ds='"+s.id+"'>×</button></td></tr>";
+  });
+  if(!db.slots.length)h+="<tr><td colspan='7' class='hint'>Aucune plage.</td></tr>";
+  $("slotT").innerHTML=h;
+  Array.prototype.forEach.call($("plList").querySelectorAll("[data-dp]"),function(a){
+    a.addEventListener("click",function(e){e.preventDefault();
+      var id=a.getAttribute("data-dp");
+      if(db.slots.some(function(s){return s.placeId===id;})){alert("Emplacement utilisé par des plages.");return;}
+      db.places=db.places.filter(function(p){return p.id!==id;});persist();renderAll();});
+  });
+  Array.prototype.forEach.call($("slotT").querySelectorAll("[data-ds]"),function(b){
+    b.addEventListener("click",function(){
+      var id=b.getAttribute("data-ds");
+      db.slots=db.slots.filter(function(s){return s.id!==id;});persist();renderAll();});
+  });
 }
 function addPlace(){
-  var n= $ ("plName").value.trim(); if(!n) return;
-  db.places.push({id:uid(),name:n}); $("plName").value="";
-  save(); renderAll();
+  var n=$("plName").value.trim();if(!n)return;
+  db.places.push({id:uid(),name:n});$("plName").value="";persist();renderAll();
 }
-function buildSlotDays(sel){
-  var h="";
-  for(var i=0;i<7;i++){
-    h+="<label style='display:inline-block;margin-right:12px;font-size:.9rem;color:#222'><input type='checkbox' data-sd='"+i+"' "+(sel.indexOf(i)>=0?"checked":"")+"> "+DAYS[i]+"</label>";
-  }
-  $("sDays").innerHTML=h;
-}
-function newSlot(){
-  editingSlot=null; $("slotFormTitle").textContent="Ajouter une plage de service public";
-  $("sName").value=""; $("sStart").value="10:00"; $("sDur").value=120; $("sCount").value=1;
-  buildSlotDays([1,2,3,4,5]);
-}
-function renderSlots(){
-  var sorted=db.slots.slice().sort(function(a,b){return toMin(a.start)-toMin(b.start);});
-  var h="<tr><th class='left'>Nom</th><th class='left'>Emplacement</th><th>Horaire</th><th>Durée</th><th>Pers.</th><th class='left'>Jours</th><th></th></tr>";
-  sorted.forEach(function(s){
-    var pl=getPlace(s.placeId);
-    h+="<tr><td class='left'>"+esc(s.name||"")+"</td><td class='left'>"+esc(pl?pl.name:"?")+"</td><td>"+s.start+"–"+toHM(toMin(s.start)+s.duration)+"</td><td>"+s.duration+" min</td><td>"+s.count+"</td>"+
-    "<td class='left'>"+s.days.map(function(d){return "<span class='tag'>"+DAYS[d].slice(0,3)+"</span>";}).join("")+"</td>"+
-    "<td><button class='btn sec small' data-es='"+s.id+"'>Modifier</button> <button class='btn danger small' data-ds='"+s.id+"'>Suppr.</button></td></tr>";
-  });
-  if(!sorted.length) h+="<tr><td colspan='7' class='hint'>Aucune plage définie.</td></tr>";
-   $ ("slotsTable").innerHTML=h;
-  Array.prototype.forEach.call( $ ("slotsTable").querySelectorAll("[data-es]"),function(b){
-    b.addEventListener("click",function(){
-      var s=getSlot(b.getAttribute("data-es")); if(!s) return;
-      editingSlot=s.id; $("slotFormTitle").textContent="Modifier la plage";
-      $("sName").value=s.name||""; $("sPlace").value=s.placeId; $("sStart").value=s.start; $("sDur").value=s.duration;  $ ("sCount").value=s.count;
-      buildSlotDays(s.days); window.scrollTo(0,0);
-    });
-  });
-  Array.prototype.forEach.call( $ ("slotsTable").querySelectorAll("[data-ds]"),function(b){
-    b.addEventListener("click",function(){
-      if(!confirm("Supprimer cette plage ?")) return;
-      var id=b.getAttribute("data-ds");
-      db.slots=db.slots.filter(function(s){return s.id!==id;});
-      Object.keys(db.plan).forEach(function(k){ delete db.plan[k][id]; });
-      save(); renderAll();
-    });
-  });
-}
-function saveSlot(){
-  var days=[]; Array.prototype.forEach.call( $ ("sDays").querySelectorAll("input"),function(c){ if(c.checked) days.push(+c.getAttribute("data-sd")); });
-  if(!db.places.length){ alert("Créez d'abord un emplacement."); return; }
-  if(!days.length){ alert("Choisissez au moins un jour."); return; }
-  var dur=+ $ ("sDur").value, cnt=+ $ ("sCount").value;
-  if(! $ ("sStart").value||!(dur>0)||!(cnt>0)){ alert("Début, durée et nombre de personnes sont obligatoires."); return; }
-  var obj={id:editingSlot||uid(),name: $ ("sName").value.trim(),placeId: $ ("sPlace").value,start:$("sStart").value,duration:dur,count:cnt,days:days};
-  var idx=-1; db.slots.forEach(function(s,i){ if(s.id===obj.id) idx=i; });
-  if(idx>=0) db.slots[idx]=obj; else db.slots.push(obj);
-  save(); newSlot(); renderAll();
+function addSlot(){
+  var days=[];Array.prototype.forEach.call(document.querySelectorAll(".sd:checked"),function(c){days.push(+c.value);});
+  if(!days.length||!$("sPlace").value){alert("Choisir un emplacement et au moins un jour.");return;}
+  db.slots.push({id:uid(),placeId:$("sPlace").value,start:$("sStart").value,dur:+$("sDur").value||60,nb:+$("sNb").value||1,days:days,pids:[]});
+  persist();renderAll();
 }
 
-/* ---------- horaires d'ouverture ---------- */
+/* ---------- horaires ---------- */
 function renderHours(){
-  var h="<tr><th class='left'>Jour</th><th>Ouvert</th><th>Ouverture</th><th>Fermeture</th><th>Fermé le midi</th><th>De</th><th>À</th></tr>";
-  for(var i=0;i<7;i++){
-    var x=db.hours[i];
-    h+="<tr><td class='left'>"+DAYS[i]+(i===6?" <small>(option)</small>":"")+"</td>"+
-    "<td><input type='checkbox' id='ho"+i+"' "+(x.open?"checked":"")+"></td>"+
-    "<td><input type='time' id='hf"+i+"' value='"+x.from+"'></td>"+
-    "<td><input type='time' id='ht"+i+"' value='"+x.to+"'></td>"+
-    "<td><input type='checkbox' id='hl"+i+"' "+(x.lunchClose?"checked":"")+"></td>"+
-    "<td><input type='time' id='hlf"+i+"' value='"+x.lunchFrom+"'></td>"+
-    "<td><input type='time' id='hlt"+i+"' value='"+x.lunchTo+"'></td></tr>";
-  }
-   $ ("hoursTable").innerHTML=h;
+  var h="<tr><th class='l'>Jour</th><th>Ouvert</th><th>De</th><th>À</th><th>Fermeture midi</th><th>De</th><th>À</th></tr>";
+  for(var i=0;i<7;i++){var x=db.hours[i];
+    h+="<tr><td class='l'>"+DAYS[i]+"</td><td><input type='checkbox' id='ho"+i+"'"+(x.open?" checked":"")+"></td>"+
+    "<td><input type='time' id='hf"+i+"' value='"+x.from+"'></td><td><input type='time' id='ht"+i+"' value='"+x.to+"'></td>"+
+    "<td><input type='checkbox' id='hc"+i+"'"+(x.lc?" checked":"")+"></td>"+
+    "<td><input type='time' id='hlf"+i+"' value='"+x.lf+"'></td><td><input type='time' id='hlt"+i+"' value='"+x.lt+"'></td></tr>";}
+  $("hoursT").innerHTML=h;
 }
 function saveHours(){
-  for(var i=0;i<7;i++){
-    db.hours[i]={open: $ ("ho"+i).checked,from: $ ("hf"+i).value,to: $ ("ht"+i).value,lunchClose: $ ("hl"+i).checked,lunchFrom: $ ("hlf"+i).value,lunchTo:$("hlt"+i).value};
-  }
-  save(); renderAll(); alert("Horaires enregistrés.");
+  for(var i=0;i<7;i++)db.hours[i]={open:$("ho"+i).checked,from:$("hf"+i).value,to:$("ht"+i).value,lc:$("hc"+i).checked,lf:$("hlf"+i).value,lt:$("hlt"+i).value};
+  persist();renderAll();alert("Horaires enregistrés.");
 }
 
 /* ---------- absences ---------- */
 function renderAbs(){
-  $("aPerson").innerHTML=db.people.map(function(p){return "<option value='"+p.id+"'>"+esc(p.name)+"</option>";}).join("");
-  var list=db.absences.slice().sort(function(a,b){return a.from<b.from?-1:1;});
-  var h="<tr><th class='left'>Personne</th><th>Du</th><th>Au</th><th>Heures</th><th class='left'>Motif</th><th></th></tr>";
-  list.forEach(function(a){
-    var p=getPerson(a.personId);
-    h+="<tr><td class='left'>"+esc(p?p.name:"?")+"</td><td>"+a.from+"</td><td>"+a.to+"</td><td>"+(a.start&&a.end?a.start+"–"+a.end:"journée")+"</td><td class='left'>"+esc(a.reason||"")+"</td><td><button class='btn danger small' data-da='"+a.id+"'>×</button></td></tr>";
+  $("aP").innerHTML=db.people.map(function(p){return "<option value='"+p.id+"'>"+esc(p.name)+"</option>";}).join("");
+  var h="<tr><th class='l'>Personne</th><th>Du</th><th>Au</th><th>Heures</th><th class='l'>Motif</th><th></th></tr>";
+  db.absences.slice().sort(function(a,b){return a.from<b.from?-1:1;}).forEach(function(a){
+    var p=person(a.pid);
+    h+="<tr><td class='l'>"+esc(p?p.name:"?")+"</td><td>"+a.from+"</td><td>"+a.to+"</td><td>"+(a.s&&a.e?a.s+"–"+a.e:"journée")+"</td><td class='l'>"+esc(a.r||"")+"</td><td><button class='btn d sm edit' data-da='"+a.id+"'>×</button></td></tr>";
   });
-  if(!list.length) h+="<tr><td colspan='6' class='hint'>Aucune absence.</td></tr>";
-   $ ("absTable").innerHTML=h;
-  Array.prototype.forEach.call( $ ("absTable").querySelectorAll("[data-da]"),function(b){
+  if(!db.absences.length)h+="<tr><td colspan='6' class='hint'>Aucune absence.</td></tr>";
+  $("absT").innerHTML=h;
+  Array.prototype.forEach.call($("absT").querySelectorAll("[data-da]"),function(b){
     b.addEventListener("click",function(){
-      db.absences=db.absences.filter(function(a){return a.id!==b.getAttribute("data-da");});
-      save(); renderAll();
-    });
+      var id=b.getAttribute("data-da");
+      db.absences=db.absences.filter(function(a){return a.id!==id;});persist();renderAll();});
   });
 }
 function addAbs(){
-  var pid= $ ("aPerson").value, from= $ ("aFrom").value, to= $ ("aTo").value||from;
-  if(!pid||!from){ alert("Personne et date de début obligatoires."); return; }
-  if(to<from){ alert("La date de fin précède la date de début."); return; }
-  db.absences.push({id:uid(),personId:pid,from:from,to:to,start: $ ("aStart").value,end: $ ("aEnd").value,reason: $ ("aReason").value});
-  save(); renderAll();
+  var p=$("aP").value,f=$("aF").value,t=$("aT").value||f;
+  if(!p||!f){alert("Personne et date de début requises.");return;}
+  if(t<f){alert("Date de fin avant le début.");return;}
+  db.absences.push({id:uid(),pid:p,from:f,to:t,s:$("aS").value,e:$("aE").value,r:$("aR").value});
+  persist();renderAll();
 }
 
-/* ---------- CSV ---------- */
-function exportCsv(){
-  var monday=currentMonday(), openDays=[], i;
-  for(i=0;i<7;i++) if(db.hours[i]&&db.hours[i].open) openDays.push(i);
-  var csv="Plage;Emplacement;"+openDays.map(function(d){return DAYS[d]+" "+iso(addDays(monday,d));}).join(";")+"\n";
-  var rows={};
-  openDays.forEach(function(d){ slotsForDay(d).forEach(function(s){ rows[s.placeId+"|"+s.start+"|"+s.duration]=s; }); });
-  Object.keys(rows).map(function(k){return rows[k];}).sort(function(a,b){return toMin(a.start)-toMin(b.start);}).forEach(function(r){
+/* ---------- GitHub ---------- */
+function api(){return "https://api.github.com/repos/"+OWNER+"/"+REPO+"/contents/"+FILE;}
+function msg(t,bad){var m=$("syncMsg");m.textContent=t;m.style.color=bad?"var(--bad)":"var(--ok)";}
+function b64(str){return btoa(unescape(encodeURIComponent(str)));}
+function unb64(s){return decodeURIComponent(escape(atob(s.replace(/\n/g,""))));}
+
+function pull(silent){
+  return fetch(api()+"?ref="+BRANCH+"&t="+Date.now(),{headers:{"Accept":"application/vnd.github+json"}})
+  .then(function(r){
+    if(r.status===404){if(!silent)msg("Aucun fichier publié pour l'instant.",true);return null;}
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    return r.json();
+  }).then(function(j){
+    if(!j)return;
+    remoteSha=j.sha;
+    db=fix(JSON.parse(unb64(j.content)));
+    dirty=false;
+    try{localStorage.removeItem(LS);}catch(e){}
+    renderAll();
+    if(!silent)msg("Données rechargées depuis GitHub.");
+  }).catch(function(e){if(!silent)msg("Erreur de lecture : "+e.message,true);});
+}
+function publish(){
+  var tok=$("tok").value.trim();
+  if(!tok){msg("Saisir la clé GitHub.",true);return;}
+  var body={message:"Mise à jour du planning "+new Date().toISOString(),content:b64(JSON.stringify(db,null,1)),branch:BRANCH};
+  if(remoteSha)body.sha=remoteSha;
+  fetch(api(),{method:"PUT",headers:{"Authorization":"Bearer "+tok,"Accept":"application/vnd.github+json","Content-Type":"application/json"},body:JSON.stringify(body)})
+  .then(function(r){
+    if(r.status===409||r.status===422){throw new Error("Le fichier a été modifié par quelqu'un d'autre. Cliquer sur « Recharger » (vos changements locaux seront perdus : exportez-les d'abord si besoin).");}
+    if(r.status===401||r.status===403)throw new Error("Clé refusée ou droits insuffisants.");
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    return r.json();
+  }).then(function(j){
+    remoteSha=j.content.sha;dirty=false;
+    try{localStorage.removeItem(LS);}catch(e){}
+    status();msg("Publié avec succès.");
+  }).catch(function(e){msg(e.message,true);});
+}
+
+/* ---------- import / export ---------- */
+function exportJson(){
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,1)],{type:"application/json"}));
+  a.download="planning-data.json";document.body.appendChild(a);a.click();document.body.removeChild(a);
+}
+function importJson(f){
+  if(!f)return;var r=new FileReader();
+  r.onload=function(){try{db=fix(JSON.parse(r.result));persist();renderAll();alert("Import réussi.");}
+    catch(e){alert("Fichier invalide.");}};
+  r.readAsText(f);
+}
+
+/* ---------- affichage global ---------- */
+function renderAll(){renderPlan();renderTeam();renderSlots();renderHours();renderAbs();status();}
+function showTab(t){
+  Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(s){s.classList.add("hide");});
+  $("t-"+t).classList.remove("hide");
+  Array.prototype.forEach.call(document.querySelectorAll("#nav button"),function(b){
+    b.classList.toggle("on",b.getAttribute("data-t")===t);});
+}
+
+/* ---------- initialisation ---------- */
+function init(){
+  Array.prototype.forEach.call(document.querySelectorAll("#nav button"),function(b){
+    b.addEventListener("click",function(){showTab(b.getAttribute("data-t"));});
+  });
+  $("wk").value=iso(monday());
+  $("wk").addEventListener("change",function(){$("wk").value=iso(monday($("wk").value));renderPlan();});
+  $("prev").addEventListener("click",function(){$("wk").value=iso(addD(parse($("wk").value),-7));renderPlan();});
+  $("next").addEventListener("click",function(){$("wk").value=iso(addD(parse($("wk").value),7));renderPlan();});
+  $("gen").addEventListener("click",generate);
+  $("clrAuto").addEventListener("click",function(){
+    Object.keys(db.plan).forEach(function(k){if(!db.plan[k].lock)delete db.plan[k];});persist();renderPlan();});
+  $("clrAll").addEventListener("click",function(){if(confirm("Tout effacer ?")){db.plan={};persist();renderPlan();}});
+  $("pAdd").addEventListener("click",addPerson);
+  $("plAdd").addEventListener("click",addPlace);
+  $("sAdd").addEventListener("click",addSlot);
+  $("hSave").addEventListener("click",saveHours);
+  $("aAdd").addEventListener("click",addAbs);
+  $("pub").addEventListener("click",publish);
+  $("pull").addEventListener("click",function(){
+    if(dirty&&!confirm("Des modifications non publiées seront perdues. Continuer ?"))return;pull(false);});
+  $("exp").addEventListener("click",exportJson);
+  $("imp").addEventListener("change",function(e){importJson(e.target.files[0]);});
+  $("reset").addEventListener("click",function(){
+    if(confirm("Tout réinitialiser (local) ?")){db=defaults();persist();renderAll();}});
+  $("dOk").addEventListener("click",function(){if(dlgCb)dlgCb();closeDlg();});
+  $("dNo").addEventListener("click",closeDlg);
+
+  var draft=null;
+  try{draft=JSON.parse(localStorage.getItem(LS));}catch(e){}
+  db=fix(draft);dirty=!!draft;
+  renderAll();
+  if(OWNER!=="VOTRE_COMPTE"){
+    if(!draft)pull(true);
+  }else{msg("Renseigner OWNER et REPO dans le script pour activer GitHub.",true);}
+}
+document.addEventListener("DOMContentLoaded",init);
+</script>
+</body>
+</html>
